@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+scoring/model/*.joblib
 .env
 node_modules/
 target/

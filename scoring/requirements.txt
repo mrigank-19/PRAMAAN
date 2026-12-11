@@ -1,0 +1,8 @@
+fastapi>=0.115
+uvicorn[standard]>=0.34
+lightgbm>=4.5
+shap>=0.46
+pandas>=2.2
+numpy>=2.1
+pydantic>=2.10
+joblib>=1.4
