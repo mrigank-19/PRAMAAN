@@ -6,9 +6,17 @@ import Login from "./pages/Login";
 import Onboarding from "./pages/Onboarding";
 import ConnectData from "./pages/ConnectData";
 import VerificationCentre from "./pages/VerificationCentre";
-import Placeholder from "./pages/Placeholder";
-import AppShell from "./components/AppShell";
+import CreditProfile from "./pages/CreditProfile";
+import Dashboard from "./pages/Dashboard";
+import SharingAccess from "./pages/SharingAccess";
 import RequireAuth from "./components/RequireAuth";
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminShell from "./components/AdminShell";
+import AdminOverview from "./pages/admin/AdminOverview";
+import AdminSmeManagement from "./pages/admin/AdminSmeManagement";
+import AdminSmeDetail from "./pages/admin/AdminSmeDetail";
+import AdminVerification from "./pages/admin/AdminVerification";
+import RequireAdminAuth from "./components/RequireAdminAuth";
 
 export default function App() {
   return (
@@ -45,18 +53,76 @@ export default function App() {
         }
       />
 
-      {/* Built in Stage 5 */}
+      <Route
+        path="/credit-profile"
+        element={
+          <RequireAuth>
+            <CreditProfile />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/dashboard"
         element={
           <RequireAuth>
-            <AppShell>
-              <Placeholder
-                title="Dashboard"
-                stageNote="Built in Stage 5: your passport, verification progress, and top lender offers."
-              />
-            </AppShell>
+            <Dashboard />
           </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/sharing"
+        element={
+          <RequireAuth>
+            <SharingAccess />
+          </RequireAuth>
+        }
+      />
+
+      <Route path="/admin/login" element={<AdminLogin />} />
+
+      <Route
+        path="/admin"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminOverview />
+            </AdminShell>
+          </RequireAdminAuth>
+        }
+      />
+
+      <Route
+        path="/admin/smes"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminSmeManagement />
+            </AdminShell>
+          </RequireAdminAuth>
+        }
+      />
+
+      <Route
+        path="/admin/smes/:id"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminSmeDetail />
+            </AdminShell>
+          </RequireAdminAuth>
+        }
+      />
+
+      <Route
+        path="/admin/verification"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminVerification />
+            </AdminShell>
+          </RequireAdminAuth>
         }
       />
 
