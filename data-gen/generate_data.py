@@ -5,6 +5,12 @@ PRAMAAN (CredBridge) synthetic data generator.
 Generates JSON fixtures for 3 SME personas, their bank/GST/invoice/shipping/
 ITR/utility records, seeded lenders and an industry macro lookup table.
 
+Each month's invoices, bank credits, GST filing and utility use are all
+derived from one shared "true revenue" figure per persona per month, so the
+cross-source checks in the verification engine are meaningful: the genuine
+persona checks out consistently, the fraud persona shows real,
+explainable mismatches, and the thin-file persona just has few records.
+
 ALL data here is synthetic, generated for a hackathon demo. It is not real
 business, financial or identity data.
 
@@ -60,6 +66,8 @@ PERSONAS = [
         "registration_date": "2019-04-12",
         "years_in_operation": 7,
         "onboarding_step": 4,
+        "n_months": 6,
+        "monthly_revenue": 550000,
     },
     {
         "key": "apex_traders",
@@ -71,6 +79,8 @@ PERSONAS = [
         "registration_date": "2021-08-01",
         "years_in_operation": 5,
         "onboarding_step": 4,
+        "n_months": 6,
+        "monthly_revenue": 550000,
     },
     {
         "key": "new_venture_co",
@@ -82,14 +92,13 @@ PERSONAS = [
         "registration_date": "2025-11-10",
         "years_in_operation": 1,
         "onboarding_step": 2,
+        "n_months": 3,
+        "monthly_revenue": 90000,
     },
 ]
 
 SOURCE_TYPES = ["bank", "gst", "invoices", "shipping", "utility", "marketplace"]
 
-# Which sources are connected/pending/not_connected per persona, matching the
-# "4/8 verification steps" dashboard idea (account + business details + identity
-# + bank + GST + invoices + shipping + one of utility/marketplace).
 PERSONA_SOURCE_STATUS = {
     "sunrise_textiles": {
         "bank": "connected", "gst": "connected", "invoices": "connected",
@@ -138,34 +147,162 @@ def gen_data_sources():
     return rows
 
 
-def gen_bank_transactions():
-    rows = []
+# ---------------------------------------------------------------------------
+# The core generator: builds invoices, matching bank credits, GST filings and
+# utility bills together each month, from one shared revenue figure, so the
+# cross-checks mean something.
+# ---------------------------------------------------------------------------
+
+def gen_financials():
+    """Returns (bank_transactions, gst_filings, invoices, shipping_records,
+    utility_bills) for all personas, internally consistent per persona."""
+    bank_txns, gst_filings, invoices, shipping, utility = [], [], [], [], []
+
     for p in PERSONAS:
         sme_id = stable_id("sme", p["key"])
-        n_months = 6 if p["persona_type"] != "thin_file" else 3
-        base_credit = {"genuine": 180000, "fraud": 150000, "thin_file": 40000}[p["persona_type"]]
-        for i, m in enumerate(months_back(n_months)):
-            # regular customer payments
-            for j in range(random.randint(3, 6)):
-                day = random.randint(1, 27)
-                amt = round(base_credit * random.uniform(0.15, 0.4), 2)
-                rows.append({
-                    "id": stable_id("txn", p["key"], str(m), "credit", str(j)),
+        months = months_back(p["n_months"])
+        fraud = p["persona_type"] == "fraud"
+
+        # Pick which month gets the fraud-only anomalies (not the first, so
+        # there's a track record of normal-looking months before it).
+        fraud_month_idx = len(months) - 2 if fraud and len(months) > 1 else None
+
+        for m_idx, m in enumerate(months):
+            true_revenue = round(p["monthly_revenue"] * random.uniform(0.85, 1.15), 2)
+            n_invoices = random.randint(2, 4)
+            # split true_revenue across invoices
+            splits = sorted(random.sample(range(5, 95), n_invoices - 1))
+            bounds = [0] + splits + [100]
+            shares = [(bounds[i + 1] - bounds[i]) / 100 for i in range(n_invoices)]
+            month_invoice_amounts = [round(true_revenue * s, 2) for s in shares]
+
+            month_real_credit_total = 0.0  # what actually lands in the bank this month
+            month_invoiced_total = 0.0     # what's claimed across all invoices this month
+
+            for j, amount in enumerate(month_invoice_amounts):
+                inv_id = stable_id("invoice", p["key"], str(m), str(j))
+                inv_date = m + timedelta(days=random.randint(1, 20))
+                invoice_number = f"INV-{p['key'][:3].upper()}-{1000 + m_idx * 10 + j}"
+                is_dup = False
+
+                invoices.append({
+                    "id": inv_id,
                     "sme_id": sme_id,
-                    "txn_date": str(m + timedelta(days=day)),
+                    "invoice_number": invoice_number,
+                    "buyer": f"Buyer-{random.randint(100, 199)}",
+                    "amount": amount,
+                    "invoice_date": str(inv_date),
+                    "is_duplicate_flag": is_dup,
+                })
+                month_invoiced_total += amount
+
+                # Normal case: a matching bank credit + a shipment record.
+                bank_txns.append({
+                    "id": stable_id("txn", p["key"], str(m), "sale", str(j)),
+                    "sme_id": sme_id,
+                    "txn_date": str(inv_date + timedelta(days=random.randint(2, 6))),
                     "description": "Customer payment",
-                    "amount": amt,
+                    "amount": amount,
                     "direction": "credit",
-                    "counterparty": f"Buyer-{random.randint(100,199)}",
+                    "counterparty": invoices[-1]["buyer"],
                     "is_circular_flag": False,
                 })
-            # routine debits (salaries, rent, utilities, EMI)
+                shipping.append({
+                    "id": stable_id("shipment", p["key"], str(m), str(j)),
+                    "sme_id": sme_id,
+                    "invoice_id": inv_id,
+                    "shipped_at": str(inv_date + timedelta(days=random.randint(1, 3))),
+                    "carrier": random.choice(["BlueDart", "Delhivery", "Local transporter"]),
+                })
+                month_real_credit_total += amount
+
+            # --- Fraud-only anomalies, injected into one month ---
+            if fraud and m_idx == fraud_month_idx:
+                # 1. A large fake invoice: no matching bank credit, no shipment.
+                fake_amount = 800000.0
+                fake_id = stable_id("invoice", p["key"], "fake")
+                fake_number = f"INV-{p['key'][:3].upper()}-{1000 + m_idx * 10 + 9}"
+                fake_date = m + timedelta(days=10)
+                invoices.append({
+                    "id": fake_id,
+                    "sme_id": sme_id,
+                    "invoice_number": fake_number,
+                    "buyer": "Horizon Distributors",
+                    "amount": fake_amount,
+                    "invoice_date": str(fake_date),
+                    "is_duplicate_flag": False,
+                })
+                month_invoiced_total += fake_amount
+                # deliberately: no bank credit, no shipping record for this one
+
+                # 2. A duplicate invoice number reused on a second, smaller
+                # invoice (double-billing pattern) — gets its own credit so it
+                # isn't also caught by the "no match" check, only by the
+                # duplicate-number check.
+                dup_amount = round(month_invoice_amounts[0] * 0.4, 2)
+                dup_id = stable_id("invoice", p["key"], "dup")
+                dup_date = m + timedelta(days=15)
+                reused_number = invoices[-2]["invoice_number"] if len(invoices) >= 2 else fake_number
+                invoices.append({
+                    "id": dup_id,
+                    "sme_id": sme_id,
+                    "invoice_number": reused_number,
+                    "buyer": f"Buyer-{random.randint(100, 199)}",
+                    "amount": dup_amount,
+                    "invoice_date": str(dup_date),
+                    "is_duplicate_flag": True,
+                })
+                bank_txns.append({
+                    "id": stable_id("txn", p["key"], "dup_credit"),
+                    "sme_id": sme_id,
+                    "txn_date": str(dup_date + timedelta(days=3)),
+                    "description": "Customer payment",
+                    "amount": dup_amount,
+                    "direction": "credit",
+                    "counterparty": "Buyer-150",
+                    "is_circular_flag": False,
+                })
+                shipping.append({
+                    "id": stable_id("shipment", p["key"], "dup"),
+                    "sme_id": sme_id,
+                    "invoice_id": dup_id,
+                    "shipped_at": str(dup_date + timedelta(days=2)),
+                    "carrier": "Local transporter",
+                })
+
+                # 3. Circular round-trip: money sent out, then an unrelated
+                # "payment" of the same size comes back from the same
+                # counterparty days later — a single-account round-trip
+                # pattern a bank-statement-level graph check can catch.
+                loop_amount = 800000.0
+                bank_txns.append({
+                    "id": stable_id("txn", p["key"], "circular_out"),
+                    "sme_id": sme_id,
+                    "txn_date": str(m + timedelta(days=22)),
+                    "description": "Transfer to Shell Trading Co",
+                    "amount": loop_amount,
+                    "direction": "debit",
+                    "counterparty": "Shell Trading Co",
+                    "is_circular_flag": True,
+                })
+                bank_txns.append({
+                    "id": stable_id("txn", p["key"], "circular_in"),
+                    "sme_id": sme_id,
+                    "txn_date": str(m + timedelta(days=25)),
+                    "description": "Received from Shell Trading Co",
+                    "amount": loop_amount,
+                    "direction": "credit",
+                    "counterparty": "Shell Trading Co",
+                    "is_circular_flag": True,
+                })
+
+            # --- Routine, non-revenue bank activity (doesn't affect checks) ---
             for label, amt_range in [
                 ("Salaries", (20000, 60000)),
                 ("Rent", (10000, 25000)),
                 ("EMI payment", (8000, 22000)),
             ]:
-                rows.append({
+                bank_txns.append({
                     "id": stable_id("txn", p["key"], str(m), "debit", label),
                     "sme_id": sme_id,
                     "txn_date": str(m + timedelta(days=random.randint(1, 27))),
@@ -175,98 +312,52 @@ def gen_bank_transactions():
                     "counterparty": label,
                     "is_circular_flag": False,
                 })
-            # Apex Traders: inject a circular-payment loop (A -> B -> C -> A)
-            if p["persona_type"] == "fraud" and i == n_months - 1:
-                loop_amount = 800000.0
-                for leg, (frm, to) in enumerate([
-                    ("Apex Traders", "Vendor Shell Co"),
-                    ("Vendor Shell Co", "Linked Entity Ltd"),
-                    ("Linked Entity Ltd", "Apex Traders"),
-                ]):
-                    rows.append({
-                        "id": stable_id("txn", p["key"], "circular", str(leg)),
-                        "sme_id": sme_id,
-                        "txn_date": str(m + timedelta(days=20 + leg)),
-                        "description": f"Transfer {frm} -> {to}",
-                        "amount": loop_amount,
-                        "direction": "credit" if to == "Apex Traders" else "debit",
-                        "counterparty": to if frm == "Apex Traders" else frm,
-                        "is_circular_flag": True,
-                    })
-    return rows
 
-
-def gen_gst_filings():
-    rows = []
-    for p in PERSONAS:
-        sme_id = stable_id("sme", p["key"])
-        n_months = 6 if p["persona_type"] != "thin_file" else 2
-        for m in months_back(n_months):
-            if p["persona_type"] == "genuine":
-                revenue = round(random.uniform(450000, 650000), 2)
-            elif p["persona_type"] == "fraud":
-                # under-reports revenue relative to bank inflows + invoices
-                revenue = round(random.uniform(180000, 260000), 2)
+            # --- GST filing for the month ---
+            if fraud:
+                # Under-reports relative to what was actually invoiced.
+                reporting_factor = random.uniform(0.4, 0.6)
             else:
-                revenue = round(random.uniform(60000, 110000), 2)
-            rows.append({
+                reporting_factor = random.uniform(0.92, 1.05)
+            declared_revenue = round(month_invoiced_total * reporting_factor, 2)
+            gst_filings.append({
                 "id": stable_id("gst", p["key"], str(m)),
                 "sme_id": sme_id,
                 "period": f"{m.year}-{m.month:02d}",
-                "declared_revenue": revenue,
+                "declared_revenue": declared_revenue,
                 "filed_at": str(m.replace(day=20)),
             })
-    return rows
 
-
-def gen_invoices_and_shipping():
-    invoices, shipping = [], []
-    for p in PERSONAS:
-        sme_id = stable_id("sme", p["key"])
-        n = {"genuine": 15, "fraud": 12, "thin_file": 4}[p["persona_type"]]
-        for i in range(n):
-            inv_id = stable_id("invoice", p["key"], str(i))
-            amount = round(random.uniform(40000, 150000), 2)
-            is_dup = False
-            inv_date = date(2026, random.randint(7, 11), random.randint(1, 27))
-            if p["persona_type"] == "fraud" and i in (n - 1, n - 2):
-                # duplicate invoice numbers, and one large invoice with no
-                # matching bank credit or shipment (fake invoice)
-                is_dup = i == n - 1
-                if i == n - 2:
-                    amount = 800000.0
-            invoices.append({
-                "id": inv_id,
+            # --- Utility bill for the month ---
+            # Genuine/thin-file: electricity use scales with real (bank-backed)
+            # revenue. Fraud: scales with only a fraction of it, since a chunk
+            # of "revenue" (the fake invoice, the round-trip) never reflected
+            # real production.
+            scale = 300.0
+            basis = month_real_credit_total if not fraud else month_real_credit_total * 0.35
+            units = round(basis / scale * random.uniform(0.9, 1.1), 1)
+            utility.append({
+                "id": stable_id("utility", p["key"], str(m)),
                 "sme_id": sme_id,
-                "invoice_number": f"INV-{p['key'][:3].upper()}-{(i % 5) + 1000}",
-                "buyer": f"Buyer-{random.randint(100,199)}",
-                "amount": amount,
-                "invoice_date": str(inv_date),
-                "is_duplicate_flag": is_dup,
+                "period": f"{m.year}-{m.month:02d}",
+                "electricity_units": units,
+                "bill_amount": round(units * 8.5, 2),
             })
-            # ship every invoice except Apex's fake large one
-            skip_shipment = p["persona_type"] == "fraud" and amount == 800000.0
-            if not skip_shipment:
-                shipping.append({
-                    "id": stable_id("shipment", p["key"], str(i)),
-                    "sme_id": sme_id,
-                    "invoice_id": inv_id,
-                    "shipped_at": str(inv_date + timedelta(days=random.randint(1, 5))),
-                    "carrier": random.choice(["BlueDart", "Delhivery", "Local transporter"]),
-                })
-    return invoices, shipping
+
+    return bank_txns, gst_filings, invoices, shipping, utility
 
 
 def gen_itr_summaries():
     rows = []
     for p in PERSONAS:
         sme_id = stable_id("sme", p["key"])
+        annual_revenue = p["monthly_revenue"] * 12
         if p["persona_type"] == "genuine":
-            income, revenue, expense = 620000, 3800000, 3180000
+            income, revenue, expense = round(annual_revenue * 0.17), round(annual_revenue * 1.03), round(annual_revenue * 0.86)
         elif p["persona_type"] == "fraud":
-            income, revenue, expense = 180000, 1500000, 1320000  # understated vs bank activity
+            income, revenue, expense = round(annual_revenue * 0.06), round(annual_revenue * 0.45), round(annual_revenue * 0.40)
         else:
-            income, revenue, expense = 90000, 400000, 310000
+            income, revenue, expense = round(annual_revenue * 0.2), round(annual_revenue * 0.95), round(annual_revenue * 0.75)
         rows.append({
             "id": stable_id("itr", p["key"]),
             "sme_id": sme_id,
@@ -277,25 +368,6 @@ def gen_itr_summaries():
             "balance_sheet_assets": round(revenue * 0.6, 2),
             "balance_sheet_liabilities": round(revenue * 0.35, 2),
         })
-    return rows
-
-
-def gen_utility_bills():
-    rows = []
-    for p in PERSONAS:
-        sme_id = stable_id("sme", p["key"])
-        n_months = 6 if p["persona_type"] != "thin_file" else 2
-        # Apex claims high production (big invoices) but utility use stays flat/low
-        base_units = {"genuine": 1800, "fraud": 400, "thin_file": 250}[p["persona_type"]]
-        for m in months_back(n_months):
-            units = round(base_units * random.uniform(0.9, 1.1), 1)
-            rows.append({
-                "id": stable_id("utility", p["key"], str(m)),
-                "sme_id": sme_id,
-                "period": f"{m.year}-{m.month:02d}",
-                "electricity_units": units,
-                "bill_amount": round(units * 8.5, 2),
-            })
     return rows
 
 
@@ -330,13 +402,7 @@ def gen_industry_macro():
         ("services", "up_cycle", False, True, "Digital adoption tailwind, light capex needs"),
     ]
     return [
-        {
-            "industry": industry,
-            "trend": trend,
-            "capex_cycle": capex,
-            "policy_boost": boost,
-            "note": note,
-        }
+        {"industry": industry, "trend": trend, "capex_cycle": capex, "policy_boost": boost, "note": note}
         for industry, trend, capex, boost, note in rows
     ]
 
@@ -351,16 +417,16 @@ def write_json(name: str, data):
 
 def main():
     print("Generating PRAMAAN synthetic data (all illustrative, not real data)...")
-    invoices, shipping = gen_invoices_and_shipping()
+    bank_txns, gst_filings, invoices, shipping, utility = gen_financials()
 
     write_json("smes", gen_smes())
     write_json("data_sources", gen_data_sources())
-    write_json("bank_transactions", gen_bank_transactions())
-    write_json("gst_filings", gen_gst_filings())
+    write_json("bank_transactions", bank_txns)
+    write_json("gst_filings", gst_filings)
     write_json("invoices", invoices)
     write_json("shipping_records", shipping)
     write_json("itr_summaries", gen_itr_summaries())
-    write_json("utility_bills", gen_utility_bills())
+    write_json("utility_bills", utility)
     write_json("lenders", gen_lenders())
     write_json("industry_macro", gen_industry_macro())
     print("Done.")

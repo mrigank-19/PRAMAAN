@@ -4,7 +4,10 @@ import Intro from "./pages/Intro";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
 import Onboarding from "./pages/Onboarding";
+import ConnectData from "./pages/ConnectData";
+import VerificationCentre from "./pages/VerificationCentre";
 import Placeholder from "./pages/Placeholder";
+import AppShell from "./components/AppShell";
 import RequireAuth from "./components/RequireAuth";
 
 export default function App() {
@@ -24,15 +27,35 @@ export default function App() {
         }
       />
 
+      <Route
+        path="/connect-data"
+        element={
+          <RequireAuth>
+            <ConnectData />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/verification"
+        element={
+          <RequireAuth>
+            <VerificationCentre />
+          </RequireAuth>
+        }
+      />
+
       {/* Built in Stage 5 */}
       <Route
         path="/dashboard"
         element={
           <RequireAuth>
-            <Placeholder
-              title="Dashboard"
-              stageNote="Built in Stage 5: your passport, verification progress, and top lender offers."
-            />
+            <AppShell>
+              <Placeholder
+                title="Dashboard"
+                stageNote="Built in Stage 5: your passport, verification progress, and top lender offers."
+              />
+            </AppShell>
           </RequireAuth>
         }
       />

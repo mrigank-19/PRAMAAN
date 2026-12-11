@@ -50,6 +50,13 @@ export function getBusinessProfile(): BusinessProfile {
   return raw ? (JSON.parse(raw) as BusinessProfile) : EMPTY_PROFILE;
 }
 
+// Called on a fresh signup so a new account never inherits onboarding
+// progress left over from a previous account tested in the same browser.
+export function resetBusinessProfile(): void {
+  localStorage.removeItem(BUSINESS_KEY);
+  localStorage.removeItem(STEP_KEY);
+}
+
 function saveProfile(profile: BusinessProfile): void {
   localStorage.setItem(BUSINESS_KEY, JSON.stringify(profile));
 }

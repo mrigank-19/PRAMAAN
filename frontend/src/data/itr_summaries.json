@@ -1,0 +1,32 @@
+[
+  {
+    "id": "18dc5bb6-3b36-513b-99c5-daf4b944674a",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "assessment_year": "AY 2026-27",
+    "declared_income": 1122000,
+    "pnl_revenue": 6798000,
+    "pnl_expense": 5676000,
+    "balance_sheet_assets": 4078800.0,
+    "balance_sheet_liabilities": 2379300.0
+  },
+  {
+    "id": "aff32240-1b91-5fbd-b0fb-6b6795ab4f8f",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "assessment_year": "AY 2026-27",
+    "declared_income": 396000,
+    "pnl_revenue": 2970000,
+    "pnl_expense": 2640000,
+    "balance_sheet_assets": 1782000.0,
+    "balance_sheet_liabilities": 1039500.0
+  },
+  {
+    "id": "344f65aa-06c1-5b13-9433-4bae49de868f",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "assessment_year": "AY 2026-27",
+    "declared_income": 216000,
+    "pnl_revenue": 1026000,
+    "pnl_expense": 810000,
+    "balance_sheet_assets": 615600.0,
+    "balance_sheet_liabilities": 359100.0
+  }
+]

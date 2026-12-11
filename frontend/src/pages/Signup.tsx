@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sendOtp, signUp, startSession, verifyOtp } from "../lib/auth";
+import { resetBusinessProfile } from "../lib/business";
 
 type SignupStage = "details" | "otp";
 
@@ -36,6 +37,7 @@ export default function Signup() {
       setError("Enter the 6-digit code (any 6 digits work in this demo build).");
       return;
     }
+    resetBusinessProfile(); // don't inherit onboarding progress from a prior test account
     signUp({ fullName, email, mobile, password });
     startSession();
     // Stage 2 (business onboarding) isn't built yet.

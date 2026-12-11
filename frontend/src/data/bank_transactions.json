@@ -1,0 +1,922 @@
+[
+  {
+    "id": "606aa28a-eec8-55c5-a794-8e701a507213",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-07-12",
+    "description": "Customer payment",
+    "amount": 229202.17,
+    "direction": "credit",
+    "counterparty": "Buyer-128",
+    "is_circular_flag": false
+  },
+  {
+    "id": "dd4113b5-3e92-54b7-ab8f-7d82400c4352",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-07-25",
+    "description": "Customer payment",
+    "amount": 343803.25,
+    "direction": "credit",
+    "counterparty": "Buyer-111",
+    "is_circular_flag": false
+  },
+  {
+    "id": "7f7e138a-a141-57f6-a81e-3a1515b89738",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-07-02",
+    "description": "Salaries",
+    "amount": 23747.81,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "145459d7-a6f0-51c5-8ddd-b523f55d53db",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-07-09",
+    "description": "Rent",
+    "amount": 17580.33,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "3b22bb35-197d-5480-ad44-bb9da01431d6",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-07-02",
+    "description": "EMI payment",
+    "amount": 15857.43,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "4649b190-4566-51af-a3ef-0eb6fac94374",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-08-05",
+    "description": "Customer payment",
+    "amount": 214688.31,
+    "direction": "credit",
+    "counterparty": "Buyer-197",
+    "is_circular_flag": false
+  },
+  {
+    "id": "963729f6-227b-5991-9189-0049521e0377",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-08-15",
+    "description": "Customer payment",
+    "amount": 214688.31,
+    "direction": "credit",
+    "counterparty": "Buyer-135",
+    "is_circular_flag": false
+  },
+  {
+    "id": "73c02b66-1c80-5607-a19f-dd8855205d87",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-08-10",
+    "description": "Customer payment",
+    "amount": 107344.15,
+    "direction": "credit",
+    "counterparty": "Buyer-111",
+    "is_circular_flag": false
+  },
+  {
+    "id": "cd5a4bd6-34ee-5ea4-8ddf-e47614b6f5f3",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-08-13",
+    "description": "Salaries",
+    "amount": 44149.04,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "e57618ab-e2e8-5552-8771-a1ee6f63df76",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-08-27",
+    "description": "Rent",
+    "amount": 10651.76,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "6291110c-59a0-5882-898e-d57eb2a00e1b",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-08-16",
+    "description": "EMI payment",
+    "amount": 15507.19,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "0daaaa7a-fa08-5b19-b126-10fea0b6ebc2",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-09-10",
+    "description": "Customer payment",
+    "amount": 284879.22,
+    "direction": "credit",
+    "counterparty": "Buyer-190",
+    "is_circular_flag": false
+  },
+  {
+    "id": "736e215b-502d-51af-ac2c-64fe38a30cd3",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-09-13",
+    "description": "Customer payment",
+    "amount": 150818.41,
+    "direction": "credit",
+    "counterparty": "Buyer-198",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f4836484-dcdc-57fe-b73a-4d3768879c63",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-09-09",
+    "description": "Customer payment",
+    "amount": 33515.2,
+    "direction": "credit",
+    "counterparty": "Buyer-148",
+    "is_circular_flag": false
+  },
+  {
+    "id": "06b4e855-ff6a-5240-882e-3573819909f4",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-09-17",
+    "description": "Customer payment",
+    "amount": 89373.87,
+    "direction": "credit",
+    "counterparty": "Buyer-120",
+    "is_circular_flag": false
+  },
+  {
+    "id": "4a450844-8976-5449-81dd-45e28df6c54e",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-09-23",
+    "description": "Salaries",
+    "amount": 30679.11,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "975cb0a1-3a5f-53a1-8578-cd560cd248a6",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-09-23",
+    "description": "Rent",
+    "amount": 19720.53,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "9bdbe54e-3112-5025-85a2-e46b6eaecca2",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-09-21",
+    "description": "EMI payment",
+    "amount": 16889.7,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "b0918b63-c83e-5a4b-83ca-441caa629ce7",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-10-23",
+    "description": "Customer payment",
+    "amount": 467644.72,
+    "direction": "credit",
+    "counterparty": "Buyer-128",
+    "is_circular_flag": false
+  },
+  {
+    "id": "0dac522c-30df-5e8c-98e5-948c00bb31ec",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-10-08",
+    "description": "Customer payment",
+    "amount": 38064.11,
+    "direction": "credit",
+    "counterparty": "Buyer-140",
+    "is_circular_flag": false
+  },
+  {
+    "id": "53364762-176a-599f-ad79-9c552b704995",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-10-12",
+    "description": "Customer payment",
+    "amount": 38064.11,
+    "direction": "credit",
+    "counterparty": "Buyer-172",
+    "is_circular_flag": false
+  },
+  {
+    "id": "87a88f1e-c499-519d-9527-717f5588e3e1",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-10-17",
+    "description": "Salaries",
+    "amount": 35825.28,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "0157daa7-9a8f-552d-a7ab-97b82f09c5be",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-10-22",
+    "description": "Rent",
+    "amount": 16882.78,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "e6a25e37-e6c3-5497-a554-7129d9c184d6",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-10-10",
+    "description": "EMI payment",
+    "amount": 9954.82,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f3d78b21-64de-5ba9-9bb4-5101f95894ef",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-11-16",
+    "description": "Customer payment",
+    "amount": 330824.08,
+    "direction": "credit",
+    "counterparty": "Buyer-128",
+    "is_circular_flag": false
+  },
+  {
+    "id": "cf6a7c4f-c9be-5e0b-932c-997a7344c7a3",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-11-06",
+    "description": "Customer payment",
+    "amount": 135874.17,
+    "direction": "credit",
+    "counterparty": "Buyer-196",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f70b62e7-d144-570d-b450-51bb8985be69",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-11-12",
+    "description": "Customer payment",
+    "amount": 124059.03,
+    "direction": "credit",
+    "counterparty": "Buyer-187",
+    "is_circular_flag": false
+  },
+  {
+    "id": "248c7180-a702-5f1c-8465-5bd96362c0df",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-11-14",
+    "description": "Salaries",
+    "amount": 35264.77,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f6cc450e-f259-5a4d-bb33-4eb9f2fcc6d4",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-11-16",
+    "description": "Rent",
+    "amount": 17936.72,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "1d767765-4466-5dc1-a5e7-e6d9435ac251",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-11-19",
+    "description": "EMI payment",
+    "amount": 20050.92,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "8353da19-9449-5581-bf93-8c2eae8f810b",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-12-10",
+    "description": "Customer payment",
+    "amount": 226193.06,
+    "direction": "credit",
+    "counterparty": "Buyer-137",
+    "is_circular_flag": false
+  },
+  {
+    "id": "58eea9b0-1947-585a-8e86-760b1017d0e2",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-12-06",
+    "description": "Customer payment",
+    "amount": 52198.4,
+    "direction": "credit",
+    "counterparty": "Buyer-192",
+    "is_circular_flag": false
+  },
+  {
+    "id": "fda47c22-9ffb-5fb3-880d-b3d59b4dd1ca",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-12-22",
+    "description": "Customer payment",
+    "amount": 226193.06,
+    "direction": "credit",
+    "counterparty": "Buyer-113",
+    "is_circular_flag": false
+  },
+  {
+    "id": "36f393ca-5227-5a6f-970e-bd27e228dee3",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-12-24",
+    "description": "Customer payment",
+    "amount": 75397.69,
+    "direction": "credit",
+    "counterparty": "Buyer-125",
+    "is_circular_flag": false
+  },
+  {
+    "id": "0c521efe-3450-5540-8ad2-064557dd9f4a",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-12-19",
+    "description": "Salaries",
+    "amount": 58139.99,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "bc83912d-d98d-5b89-b1e2-90e7188985d8",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-12-18",
+    "description": "Rent",
+    "amount": 23777.4,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "9136eab7-4136-57ab-aacd-d56b68ce75a5",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "txn_date": "2026-12-21",
+    "description": "EMI payment",
+    "amount": 12538.18,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "7aacbff4-b92f-5a4d-a33c-2570c13415cb",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-07-11",
+    "description": "Customer payment",
+    "amount": 73498.69,
+    "direction": "credit",
+    "counterparty": "Buyer-172",
+    "is_circular_flag": false
+  },
+  {
+    "id": "8702a170-dd2a-597d-861a-ede6d0e2d309",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-07-23",
+    "description": "Customer payment",
+    "amount": 140872.5,
+    "direction": "credit",
+    "counterparty": "Buyer-108",
+    "is_circular_flag": false
+  },
+  {
+    "id": "961c77f6-53da-58c5-94be-1c22cc82304d",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-07-20",
+    "description": "Customer payment",
+    "amount": 398117.92,
+    "direction": "credit",
+    "counterparty": "Buyer-170",
+    "is_circular_flag": false
+  },
+  {
+    "id": "a55c31ae-a4f6-5a6d-b202-ade6d9197e12",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-07-21",
+    "description": "Salaries",
+    "amount": 36925.52,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "51da8de9-f8ea-51dd-ae3d-1718480700cb",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-07-08",
+    "description": "Rent",
+    "amount": 23933.7,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "c51ef5ec-a5f7-5b5f-9331-c80e5cb1016a",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-07-26",
+    "description": "EMI payment",
+    "amount": 18219.03,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "cc61ecec-524c-5f99-8eea-770d0ef09913",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-08-19",
+    "description": "Customer payment",
+    "amount": 328483.81,
+    "direction": "credit",
+    "counterparty": "Buyer-115",
+    "is_circular_flag": false
+  },
+  {
+    "id": "3fe9e171-8712-57b5-88ce-cf7a64628303",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-08-18",
+    "description": "Customer payment",
+    "amount": 56852.97,
+    "direction": "credit",
+    "counterparty": "Buyer-102",
+    "is_circular_flag": false
+  },
+  {
+    "id": "fc0e67b6-a1cc-5721-b9b9-92946a63f741",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-08-22",
+    "description": "Customer payment",
+    "amount": 63169.96,
+    "direction": "credit",
+    "counterparty": "Buyer-128",
+    "is_circular_flag": false
+  },
+  {
+    "id": "1af1981a-d3ef-555d-a565-2eb906a5e3c6",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-08-05",
+    "description": "Customer payment",
+    "amount": 183192.9,
+    "direction": "credit",
+    "counterparty": "Buyer-129",
+    "is_circular_flag": false
+  },
+  {
+    "id": "1dc0924b-5b34-561a-b48b-502edc61fe4e",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-08-04",
+    "description": "Salaries",
+    "amount": 40566.24,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "2776531f-e196-5782-86d2-918101fdb89c",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-08-10",
+    "description": "Rent",
+    "amount": 20034.67,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "b1476ac3-3ead-514f-a0c1-20af1cca7ba0",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-08-08",
+    "description": "EMI payment",
+    "amount": 15549.28,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "ac714c79-6a02-5908-8a84-af599b40f6bc",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-09-17",
+    "description": "Customer payment",
+    "amount": 365673.7,
+    "direction": "credit",
+    "counterparty": "Buyer-124",
+    "is_circular_flag": false
+  },
+  {
+    "id": "3c6a4906-55b4-5fa5-8543-42afb154ae0e",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-09-20",
+    "description": "Customer payment",
+    "amount": 196901.22,
+    "direction": "credit",
+    "counterparty": "Buyer-145",
+    "is_circular_flag": false
+  },
+  {
+    "id": "c6d8d0d2-b013-5192-9725-a50a3846a292",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-09-25",
+    "description": "Salaries",
+    "amount": 22166.85,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "facf70a9-8324-5b8a-9456-275c6a034ac8",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-09-22",
+    "description": "Rent",
+    "amount": 24762.48,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "871dd5ca-66f0-5304-9b3d-961a92f8e8d6",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-09-05",
+    "description": "EMI payment",
+    "amount": 8848.58,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "62e1f834-1232-5dab-acb6-b914681818a0",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-10-22",
+    "description": "Customer payment",
+    "amount": 140803.52,
+    "direction": "credit",
+    "counterparty": "Buyer-157",
+    "is_circular_flag": false
+  },
+  {
+    "id": "0fafc7ea-17aa-5fdb-a425-8a3a350bf1c6",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-10-13",
+    "description": "Customer payment",
+    "amount": 344725.87,
+    "direction": "credit",
+    "counterparty": "Buyer-159",
+    "is_circular_flag": false
+  },
+  {
+    "id": "455466ac-fb84-593e-9db3-aa62403a1d06",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-10-27",
+    "description": "Salaries",
+    "amount": 54453.96,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "b1ae57b7-27b1-55d8-89d8-115586e80bfb",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-10-19",
+    "description": "Rent",
+    "amount": 11468.63,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "8f7e976f-cb1e-55b4-8235-0f80843a8994",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-10-22",
+    "description": "EMI payment",
+    "amount": 21989.95,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "39ebbf79-ce2e-56c3-af7c-6f26e6624c36",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-20",
+    "description": "Customer payment",
+    "amount": 161291.14,
+    "direction": "credit",
+    "counterparty": "Buyer-162",
+    "is_circular_flag": false
+  },
+  {
+    "id": "84da1523-4404-51cc-9660-ddf2bd278635",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-08",
+    "description": "Customer payment",
+    "amount": 459059.41,
+    "direction": "credit",
+    "counterparty": "Buyer-121",
+    "is_circular_flag": false
+  },
+  {
+    "id": "21642bcc-e419-55df-90c9-4a89a4cedf99",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-19",
+    "description": "Customer payment",
+    "amount": 64516.46,
+    "direction": "credit",
+    "counterparty": "Buyer-150",
+    "is_circular_flag": false
+  },
+  {
+    "id": "0189043a-918a-5e59-bbe0-fecadba498c6",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-23",
+    "description": "Transfer to Shell Trading Co",
+    "amount": 800000.0,
+    "direction": "debit",
+    "counterparty": "Shell Trading Co",
+    "is_circular_flag": true
+  },
+  {
+    "id": "75f83fc9-67a2-52c6-b83e-5da8af8351a1",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-26",
+    "description": "Received from Shell Trading Co",
+    "amount": 800000.0,
+    "direction": "credit",
+    "counterparty": "Shell Trading Co",
+    "is_circular_flag": true
+  },
+  {
+    "id": "843ba9bd-a23f-5b37-bb7d-a71eff4724a9",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-27",
+    "description": "Salaries",
+    "amount": 51405.17,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "944027a9-1ec4-5289-b1e1-4e379e32d204",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-11",
+    "description": "Rent",
+    "amount": 16345.11,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "b81669b9-0004-5186-b026-8278138e8f26",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-11-25",
+    "description": "EMI payment",
+    "amount": 21935.92,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "8a60e995-5c35-5130-bc73-73a5062a30f3",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-12-26",
+    "description": "Customer payment",
+    "amount": 59164.98,
+    "direction": "credit",
+    "counterparty": "Buyer-194",
+    "is_circular_flag": false
+  },
+  {
+    "id": "2c4e3af7-82dc-5063-b455-1c795ac153b7",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-12-14",
+    "description": "Customer payment",
+    "amount": 98608.3,
+    "direction": "credit",
+    "counterparty": "Buyer-107",
+    "is_circular_flag": false
+  },
+  {
+    "id": "acdb56b3-7a46-5abf-974b-eb1ca3b6b325",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-12-21",
+    "description": "Customer payment",
+    "amount": 335268.21,
+    "direction": "credit",
+    "counterparty": "Buyer-167",
+    "is_circular_flag": false
+  },
+  {
+    "id": "6e6eac77-305e-5b4e-9276-bc7e579828a1",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-12-04",
+    "description": "Salaries",
+    "amount": 54053.7,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "7fc3558f-9940-59a2-93c4-17246d50de8a",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-12-04",
+    "description": "Rent",
+    "amount": 18925.53,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "bb96c52d-7213-5dac-b621-cd31d2f3b8ba",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "txn_date": "2026-12-23",
+    "description": "EMI payment",
+    "amount": 20065.47,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "7ee94e53-766b-554d-a5c8-9407e0efec00",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-10-10",
+    "description": "Customer payment",
+    "amount": 9188.12,
+    "direction": "credit",
+    "counterparty": "Buyer-153",
+    "is_circular_flag": false
+  },
+  {
+    "id": "ba71708a-c988-5c06-ba78-c415e43ff089",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-10-15",
+    "description": "Customer payment",
+    "amount": 65235.68,
+    "direction": "credit",
+    "counterparty": "Buyer-133",
+    "is_circular_flag": false
+  },
+  {
+    "id": "9a232732-a1d8-52d6-a173-2d11f87d10f3",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-10-16",
+    "description": "Customer payment",
+    "amount": 2756.44,
+    "direction": "credit",
+    "counterparty": "Buyer-130",
+    "is_circular_flag": false
+  },
+  {
+    "id": "6de8eb59-3d01-56e5-b81c-da153689e8ec",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-10-15",
+    "description": "Customer payment",
+    "amount": 14701.0,
+    "direction": "credit",
+    "counterparty": "Buyer-158",
+    "is_circular_flag": false
+  },
+  {
+    "id": "0eced8c6-8090-5203-85d9-7bf2f8e2d79c",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-10-16",
+    "description": "Salaries",
+    "amount": 44846.37,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f922a356-0779-5e21-a11e-23958c9c4702",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-10-20",
+    "description": "Rent",
+    "amount": 24941.45,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "2ea74744-804e-5566-ae0e-9d113515381c",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-10-04",
+    "description": "EMI payment",
+    "amount": 15526.88,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f45fd6f9-586c-5a43-bfe3-954bb2567eb4",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-11-16",
+    "description": "Customer payment",
+    "amount": 30932.37,
+    "direction": "credit",
+    "counterparty": "Buyer-136",
+    "is_circular_flag": false
+  },
+  {
+    "id": "b8655041-f6e2-5f84-905b-0a0cb097cb7c",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-11-17",
+    "description": "Customer payment",
+    "amount": 54990.87,
+    "direction": "credit",
+    "counterparty": "Buyer-178",
+    "is_circular_flag": false
+  },
+  {
+    "id": "d8494ed3-fcbf-532c-b11b-7938f31d6b56",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-11-28",
+    "description": "Salaries",
+    "amount": 42184.09,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "ead0766c-eae5-5f75-9cea-4547c66e2c73",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-11-23",
+    "description": "Rent",
+    "amount": 11553.8,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "6105955b-9b1e-57b9-b6dd-79cdea02493b",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-11-06",
+    "description": "EMI payment",
+    "amount": 11702.52,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  },
+  {
+    "id": "09785a1c-7491-5f40-9ad6-d92c9add980a",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-12-16",
+    "description": "Customer payment",
+    "amount": 25016.1,
+    "direction": "credit",
+    "counterparty": "Buyer-126",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f8f3882e-d846-5d96-a92a-59aa653537b3",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-12-12",
+    "description": "Customer payment",
+    "amount": 41155.52,
+    "direction": "credit",
+    "counterparty": "Buyer-106",
+    "is_circular_flag": false
+  },
+  {
+    "id": "f37fb364-94ff-5a2a-b37a-65c3385f32a5",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-12-12",
+    "description": "Customer payment",
+    "amount": 14525.48,
+    "direction": "credit",
+    "counterparty": "Buyer-105",
+    "is_circular_flag": false
+  },
+  {
+    "id": "2d2b043f-99ab-5c70-91f2-6c9d634db097",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-12-22",
+    "description": "Salaries",
+    "amount": 59191.92,
+    "direction": "debit",
+    "counterparty": "Salaries",
+    "is_circular_flag": false
+  },
+  {
+    "id": "7342c120-c9f1-5abd-a5f6-692375c8e328",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-12-07",
+    "description": "Rent",
+    "amount": 21118.46,
+    "direction": "debit",
+    "counterparty": "Rent",
+    "is_circular_flag": false
+  },
+  {
+    "id": "891258b4-1adc-5c23-8fb5-af453bf16b0c",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "txn_date": "2026-12-19",
+    "description": "EMI payment",
+    "amount": 17879.34,
+    "direction": "debit",
+    "counterparty": "EMI payment",
+    "is_circular_flag": false
+  }
+]

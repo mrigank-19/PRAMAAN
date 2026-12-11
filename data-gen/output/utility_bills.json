@@ -3,98 +3,105 @@
     "id": "4aea701e-35d9-51b5-bc61-3e94740d788f",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-07",
-    "electricity_units": 1817.3,
-    "bill_amount": 15447.05
+    "electricity_units": 1986.9,
+    "bill_amount": 16888.65
   },
   {
     "id": "26767398-fa05-5d8a-9f7c-fb76352872ee",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-08",
-    "electricity_units": 1620.1,
-    "bill_amount": 13770.85
+    "electricity_units": 1745.6,
+    "bill_amount": 14837.6
   },
   {
     "id": "f0f84328-e3e8-5dd1-a6ae-f860dab7299d",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-09",
-    "electricity_units": 1723.3,
-    "bill_amount": 14648.05
+    "electricity_units": 1766.9,
+    "bill_amount": 15018.65
   },
   {
     "id": "e8adaca1-ecf4-5966-8143-b50999d289d8",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-10",
-    "electricity_units": 1774.8,
-    "bill_amount": 15085.8
+    "electricity_units": 1826.7,
+    "bill_amount": 15526.95
   },
   {
     "id": "e8728fca-7b80-559d-b899-a4ab260b689e",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-11",
-    "electricity_units": 1828.8,
-    "bill_amount": 15544.8
+    "electricity_units": 2056.1,
+    "bill_amount": 17476.85
   },
   {
     "id": "eec1a059-83ae-50e2-ad80-952c11f57442",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-12",
-    "electricity_units": 1855.7,
-    "bill_amount": 15773.45
+    "electricity_units": 2099.2,
+    "bill_amount": 17843.2
   },
   {
     "id": "296f5ccc-c9c9-5b98-a177-e5043a5606e8",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-07",
-    "electricity_units": 397.2,
-    "bill_amount": 3376.2
+    "electricity_units": 687.7,
+    "bill_amount": 5845.45
   },
   {
     "id": "04510198-299a-5373-904b-eb333c40ba87",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-08",
-    "electricity_units": 395.4,
-    "bill_amount": 3360.9
+    "electricity_units": 793.3,
+    "bill_amount": 6743.05
   },
   {
     "id": "a2bd50c5-9dda-5327-bfdb-d65172025e7b",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-09",
-    "electricity_units": 377.1,
-    "bill_amount": 3205.35
+    "electricity_units": 695.8,
+    "bill_amount": 5914.3
   },
   {
     "id": "565fa97c-dc93-5f31-bf9e-91b2c9adafaa",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-10",
-    "electricity_units": 397.9,
-    "bill_amount": 3382.15
+    "electricity_units": 619.6,
+    "bill_amount": 5266.6
   },
   {
     "id": "14a58570-765a-5a40-b51d-d1444db9ad2a",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-11",
-    "electricity_units": 432.1,
-    "bill_amount": 3672.85
+    "electricity_units": 755.4,
+    "bill_amount": 6420.9
   },
   {
     "id": "8c825c7d-9b47-53ca-b0d6-602708d7f38a",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-12",
-    "electricity_units": 423.7,
-    "bill_amount": 3601.45
+    "electricity_units": 626.0,
+    "bill_amount": 5321.0
+  },
+  {
+    "id": "5697f4b4-4e71-5506-8d98-1a3bc1d34b31",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "period": "2026-10",
+    "electricity_units": 283.8,
+    "bill_amount": 2412.3
   },
   {
     "id": "85dc5f9a-cd69-530e-9f1d-99af061ea27c",
     "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
     "period": "2026-11",
-    "electricity_units": 233.5,
-    "bill_amount": 1984.75
+    "electricity_units": 300.3,
+    "bill_amount": 2552.55
   },
   {
     "id": "59bf8690-34b6-544b-8c7d-7858a672ac34",
     "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
     "period": "2026-12",
-    "electricity_units": 229.2,
-    "bill_amount": 1948.2
+    "electricity_units": 248.1,
+    "bill_amount": 2108.85
   }
 ]

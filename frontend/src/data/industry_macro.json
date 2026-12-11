@@ -1,0 +1,37 @@
+[
+  {
+    "industry": "textiles",
+    "trend": "up_cycle",
+    "capex_cycle": true,
+    "policy_boost": true,
+    "note": "Export demand up; PLI textile scheme boosting capex"
+  },
+  {
+    "industry": "trading",
+    "trend": "down_cycle",
+    "capex_cycle": false,
+    "policy_boost": false,
+    "note": "Margins compressed by input cost inflation"
+  },
+  {
+    "industry": "manufacturing",
+    "trend": "up_cycle",
+    "capex_cycle": true,
+    "policy_boost": true,
+    "note": "Capex cycle active; PLI-linked investment boost"
+  },
+  {
+    "industry": "retail",
+    "trend": "up_cycle",
+    "capex_cycle": false,
+    "policy_boost": false,
+    "note": "Steady consumption growth, no major capex wave"
+  },
+  {
+    "industry": "services",
+    "trend": "up_cycle",
+    "capex_cycle": false,
+    "policy_boost": true,
+    "note": "Digital adoption tailwind, light capex needs"
+  }
+]
