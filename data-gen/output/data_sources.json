@@ -1,0 +1,128 @@
+[
+  {
+    "id": "86254c02-ec2a-5450-80ef-91f448ac787d",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "source_type": "bank",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "cc8d64d7-5bf5-5682-9b6c-eb11cc24b79a",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "source_type": "gst",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "5024db3c-5766-5d58-89cd-5330b7eea86f",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "source_type": "invoices",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "5d2f72ea-1d64-5660-8b68-3d4b521b5c6c",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "source_type": "shipping",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "1c3e45bd-a256-5412-8703-0c1429d7965c",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "source_type": "utility",
+    "status": "pending",
+    "connected_at": null
+  },
+  {
+    "id": "beac3404-2f44-5866-b48d-b2271dd48a13",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "source_type": "marketplace",
+    "status": "not_connected",
+    "connected_at": null
+  },
+  {
+    "id": "4e480c3c-b0d0-5cc9-83c2-62bd9626d7e6",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "source_type": "bank",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "2a84d965-b87b-5a7c-bd48-2b2f040b0778",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "source_type": "gst",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "73b13547-30f4-57c6-8c16-31f1db9917ea",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "source_type": "invoices",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "e48eed17-c8c4-59d6-97b4-d8093d760045",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "source_type": "shipping",
+    "status": "pending",
+    "connected_at": null
+  },
+  {
+    "id": "b9c62b5f-3be3-5e80-bec2-86fafcfac940",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "source_type": "utility",
+    "status": "not_connected",
+    "connected_at": null
+  },
+  {
+    "id": "2a809ff0-144e-5d48-ac1f-a933bcabe1e5",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "source_type": "marketplace",
+    "status": "not_connected",
+    "connected_at": null
+  },
+  {
+    "id": "06d4df15-ed3e-590e-b4e9-7552fe8222eb",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "source_type": "bank",
+    "status": "connected",
+    "connected_at": "2026-11-01"
+  },
+  {
+    "id": "65aaf31e-897c-5268-8b1f-21bb20518670",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "source_type": "gst",
+    "status": "pending",
+    "connected_at": null
+  },
+  {
+    "id": "a9bb0138-fca1-53b1-b02b-b01d3567acf1",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "source_type": "invoices",
+    "status": "not_connected",
+    "connected_at": null
+  },
+  {
+    "id": "2b83a47c-9e2a-59ce-a6df-600d78336c5a",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "source_type": "shipping",
+    "status": "not_connected",
+    "connected_at": null
+  },
+  {
+    "id": "f887a4f6-6281-54eb-a613-2a9365f65836",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "source_type": "utility",
+    "status": "not_connected",
+    "connected_at": null
+  },
+  {
+    "id": "e2a77410-1e04-5168-9b71-1555b938591e",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "source_type": "marketplace",
+    "status": "not_connected",
+    "connected_at": null
+  }
+]

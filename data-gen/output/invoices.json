@@ -1,0 +1,281 @@
+[
+  {
+    "id": "0e63e0d7-7640-546e-9c8d-4700593c68af",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1000",
+    "buyer": "Buyer-135",
+    "amount": 110336.95,
+    "invoice_date": "2026-07-24",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "62436ec4-4ef9-5ac9-bf22-33fdd8a16258",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1001",
+    "buyer": "Buyer-194",
+    "amount": 55349.17,
+    "invoice_date": "2026-07-22",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "11067eab-afc9-56d2-bec3-56647550ee41",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1002",
+    "buyer": "Buyer-111",
+    "amount": 104954.18,
+    "invoice_date": "2026-07-01",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "3808c8a5-1e20-5bef-a7f6-abdbdef63033",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1003",
+    "buyer": "Buyer-125",
+    "amount": 95589.08,
+    "invoice_date": "2026-07-18",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "159aabb7-0902-5a52-8d8a-0b5f2e0c4a7a",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1004",
+    "buyer": "Buyer-100",
+    "amount": 64248.47,
+    "invoice_date": "2026-11-09",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "ad2c2f31-09b1-5f8e-8111-722911ee1161",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1000",
+    "buyer": "Buyer-127",
+    "amount": 86487.58,
+    "invoice_date": "2026-09-05",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "39af3b23-7f4c-5856-80a0-ac855bd14c64",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1001",
+    "buyer": "Buyer-144",
+    "amount": 50202.04,
+    "invoice_date": "2026-07-12",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "afb45c54-2dbf-532d-9e2f-24965bacf2c9",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1002",
+    "buyer": "Buyer-115",
+    "amount": 128784.11,
+    "invoice_date": "2026-10-18",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "2c7d836b-d2e0-53c9-af8d-72c60397e4e2",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1003",
+    "buyer": "Buyer-173",
+    "amount": 100724.47,
+    "invoice_date": "2026-11-12",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "c5f6a59e-4925-54c1-b3b0-adb8ec5af047",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1004",
+    "buyer": "Buyer-137",
+    "amount": 47651.07,
+    "invoice_date": "2026-08-25",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "5aa95f7c-3f89-5f13-992e-56898d1b41b9",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1000",
+    "buyer": "Buyer-158",
+    "amount": 135313.2,
+    "invoice_date": "2026-10-09",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "b2b2399b-e7d6-5e8c-bace-92af307112ce",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1001",
+    "buyer": "Buyer-134",
+    "amount": 80719.91,
+    "invoice_date": "2026-08-22",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "98b02b05-ff2e-54f2-86ea-2cb452982c81",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1002",
+    "buyer": "Buyer-131",
+    "amount": 109847.61,
+    "invoice_date": "2026-11-24",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "a912ea55-8dce-5c1c-b9bc-a30b46abc988",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1003",
+    "buyer": "Buyer-187",
+    "amount": 81740.1,
+    "invoice_date": "2026-11-08",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "ade10f83-37ac-5686-859d-02aa0440af6f",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "invoice_number": "INV-SUN-1004",
+    "buyer": "Buyer-140",
+    "amount": 65195.29,
+    "invoice_date": "2026-07-26",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "f5e189f5-a5e3-5082-971f-97a1607f2c09",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1000",
+    "buyer": "Buyer-140",
+    "amount": 47280.75,
+    "invoice_date": "2026-11-23",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "bea2cc40-24b0-562f-b18d-d3813810cf87",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1001",
+    "buyer": "Buyer-133",
+    "amount": 94915.44,
+    "invoice_date": "2026-10-05",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "3cc36be6-7cbf-5417-9f09-16d7fd84d2cc",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1002",
+    "buyer": "Buyer-195",
+    "amount": 121948.79,
+    "invoice_date": "2026-11-09",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "b367488c-5690-573d-91ec-1e9a27cbbb4f",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1003",
+    "buyer": "Buyer-128",
+    "amount": 138760.52,
+    "invoice_date": "2026-10-12",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "c323ec7c-8105-5b6b-b61b-b460fcdb5d59",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1004",
+    "buyer": "Buyer-119",
+    "amount": 94286.74,
+    "invoice_date": "2026-07-04",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "c40ba9e3-e763-5ac5-b7bb-ec93fc5497e2",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1000",
+    "buyer": "Buyer-148",
+    "amount": 86437.6,
+    "invoice_date": "2026-07-13",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "19c04210-467a-544d-ae39-01b0d34233c9",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1001",
+    "buyer": "Buyer-187",
+    "amount": 98202.58,
+    "invoice_date": "2026-11-01",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "0999de82-ea01-50f5-899c-cb449db38887",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1002",
+    "buyer": "Buyer-182",
+    "amount": 137326.73,
+    "invoice_date": "2026-09-25",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "c35376e1-a402-5a4b-a26a-1f0af29389ba",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1003",
+    "buyer": "Buyer-100",
+    "amount": 72285.01,
+    "invoice_date": "2026-08-15",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "42726438-affc-5e31-91c1-14666a9a7d1c",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1004",
+    "buyer": "Buyer-180",
+    "amount": 123815.84,
+    "invoice_date": "2026-11-04",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "c468f57b-90b3-5d36-aa1b-92844795f65e",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1000",
+    "buyer": "Buyer-147",
+    "amount": 800000.0,
+    "invoice_date": "2026-08-05",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "225089ca-ecd0-53a3-a65f-75b91d324211",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "invoice_number": "INV-APE-1001",
+    "buyer": "Buyer-167",
+    "amount": 123876.19,
+    "invoice_date": "2026-11-25",
+    "is_duplicate_flag": true
+  },
+  {
+    "id": "aed2cda4-f2dd-56a3-8563-20f522190986",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "invoice_number": "INV-NEW-1000",
+    "buyer": "Buyer-146",
+    "amount": 75657.17,
+    "invoice_date": "2026-07-04",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "4a317346-b33f-523b-a238-0342812cd985",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "invoice_number": "INV-NEW-1001",
+    "buyer": "Buyer-110",
+    "amount": 46371.77,
+    "invoice_date": "2026-11-03",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "3db8ecbf-6b0a-5e97-b96e-ec49bb522892",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "invoice_number": "INV-NEW-1002",
+    "buyer": "Buyer-116",
+    "amount": 147578.29,
+    "invoice_date": "2026-11-25",
+    "is_duplicate_flag": false
+  },
+  {
+    "id": "360bc7bb-14af-54ab-8e22-82f0e232f5e5",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "invoice_number": "INV-NEW-1003",
+    "buyer": "Buyer-133",
+    "amount": 92281.06,
+    "invoice_date": "2026-11-06",
+    "is_duplicate_flag": false
+  }
+]
