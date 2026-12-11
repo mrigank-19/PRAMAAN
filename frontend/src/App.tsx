@@ -3,6 +3,7 @@ import Landing from "./pages/Landing";
 import Intro from "./pages/Intro";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
+import Onboarding from "./pages/Onboarding";
 import Placeholder from "./pages/Placeholder";
 import RequireAuth from "./components/RequireAuth";
 
@@ -14,15 +15,11 @@ export default function App() {
       <Route path="/signup" element={<Signup />} />
       <Route path="/login" element={<Login />} />
 
-      {/* Built in Stage 2 */}
       <Route
         path="/onboarding"
         element={
           <RequireAuth>
-            <Placeholder
-              title="Business onboarding"
-              stageNote="Built in Stage 2: business details, identity check, connect your first data source, and consent."
-            />
+            <Onboarding />
           </RequireAuth>
         }
       />

@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getStoredUser, login } from "../lib/auth";
+import { isOnboardingComplete } from "../lib/business";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -21,8 +22,9 @@ export default function Login() {
       );
       return;
     }
-    // Returning users go straight to the dashboard, skipping onboarding/intro.
-    navigate("/dashboard");
+    // Returning users with finished onboarding go straight to the dashboard.
+    // Anyone who signed up but left onboarding partway resumes it here.
+    navigate(isOnboardingComplete() ? "/dashboard" : "/onboarding");
   }
 
   return (
