@@ -58,6 +58,21 @@ export function login(email: string, password: string): StoredUser | null {
   return null;
 }
 
+export function updateUser(updates: Partial<Pick<StoredUser, "fullName" | "email" | "mobile">>): StoredUser | null {
+  const user = getStoredUser();
+  if (!user) return null;
+  const updated = { ...user, ...updates };
+  localStorage.setItem(USER_KEY, JSON.stringify(updated));
+  return updated;
+}
+
+export function changePassword(currentPassword: string, newPassword: string): boolean {
+  const user = getStoredUser();
+  if (!user || user.password !== currentPassword) return false;
+  localStorage.setItem(USER_KEY, JSON.stringify({ ...user, password: newPassword }));
+  return true;
+}
+
 export function startSession(): void {
   localStorage.setItem(SESSION_KEY, "true");
 }

@@ -10,6 +10,8 @@ const NAV_ITEMS = [
   { to: "/verification", label: "Verification Centre" },
   { to: "/credit-profile", label: "Credit Profile" },
   { to: "/sharing", label: "Sharing & Access" },
+  { to: "/business-profile", label: "Business Profile" },
+  { to: "/settings", label: "Settings" },
 ];
 
 // Minimal app shell for Stage 3+. Gets a real sidebar once the designs land;

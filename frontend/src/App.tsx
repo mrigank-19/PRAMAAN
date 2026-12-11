@@ -9,6 +9,8 @@ import VerificationCentre from "./pages/VerificationCentre";
 import CreditProfile from "./pages/CreditProfile";
 import Dashboard from "./pages/Dashboard";
 import SharingAccess from "./pages/SharingAccess";
+import BusinessProfile from "./pages/BusinessProfile";
+import AccountSettings from "./pages/AccountSettings";
 import RequireAuth from "./components/RequireAuth";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminShell from "./components/AdminShell";
@@ -76,6 +78,24 @@ export default function App() {
         element={
           <RequireAuth>
             <SharingAccess />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/business-profile"
+        element={
+          <RequireAuth>
+            <BusinessProfile />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/settings"
+        element={
+          <RequireAuth>
+            <AccountSettings />
           </RequireAuth>
         }
       />
