@@ -19,6 +19,10 @@ import AdminOverview from "./pages/admin/AdminOverview";
 import AdminSmeManagement from "./pages/admin/AdminSmeManagement";
 import AdminSmeDetail from "./pages/admin/AdminSmeDetail";
 import AdminVerification from "./pages/admin/AdminVerification";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminLoans from "./pages/admin/AdminLoans";
+import AdminConsent from "./pages/admin/AdminConsent";
+import AdminSystem from "./pages/admin/AdminSystem";
 import RequireAdminAuth from "./components/RequireAdminAuth";
 
 export default function App() {
@@ -144,6 +148,50 @@ export default function App() {
           <RequireAdminAuth>
             <AdminShell>
               <AdminVerification />
+            </AdminShell>
+          </RequireAdminAuth>
+        }
+      />
+
+      <Route
+        path="/admin/analytics"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminAnalytics />
+            </AdminShell>
+          </RequireAdminAuth>
+        }
+      />
+
+      <Route
+        path="/admin/loans"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminLoans />
+            </AdminShell>
+          </RequireAdminAuth>
+        }
+      />
+
+      <Route
+        path="/admin/system"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminSystem />
+            </AdminShell>
+          </RequireAdminAuth>
+        }
+      />
+
+      <Route
+        path="/admin/consent"
+        element={
+          <RequireAdminAuth>
+            <AdminShell>
+              <AdminConsent />
             </AdminShell>
           </RequireAdminAuth>
         }

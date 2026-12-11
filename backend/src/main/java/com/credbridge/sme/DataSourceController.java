@@ -1,5 +1,6 @@
 package com.credbridge.sme;
 
+import com.credbridge.audit.AuditService;
 import com.credbridge.auth.AuthController;
 import com.credbridge.common.Api;
 import java.util.List;
@@ -20,8 +21,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class DataSourceController {
     private final JdbcTemplate jdbc;
     private final SyntheticConnector connector;
+    private final com.credbridge.verification.VerificationService verification;
+    private final AuditService audit;
 
-    public DataSourceController(JdbcTemplate jdbc, SyntheticConnector connector) {
+    public DataSourceController(JdbcTemplate jdbc, SyntheticConnector connector, AuditService audit,
+                                com.credbridge.verification.VerificationService verification) {
+        this.verification = verification;
+        this.audit = audit;
         this.jdbc = jdbc;
         this.connector = connector;
     }
@@ -49,6 +55,8 @@ public class DataSourceController {
             if (persona == null) {
                 connector.ingest(smeId, type);
             }
+            audit.record("source_connected", smeId, "Connected " + type);
+            verification.evict(smeId);
         }
         return sources(smeId);
     }

@@ -1,5 +1,6 @@
 package com.credbridge.sme;
 
+import com.credbridge.audit.AuditService;
 import com.credbridge.common.Api;
 import com.credbridge.verification.VerificationResult;
 import com.credbridge.verification.VerificationService;
@@ -28,8 +29,11 @@ public class SmeController {
     private final ProgressService progress;
     private final JdbcTemplate jdbc;
 
+    private final AuditService audit;
+
     public SmeController(VerificationService verification, ScoreService scores, PassportService passports,
-                         OfferService offers, ProgressService progress, JdbcTemplate jdbc) {
+                         OfferService offers, ProgressService progress, JdbcTemplate jdbc, AuditService audit) {
+        this.audit = audit;
         this.verification = verification;
         this.scores = scores;
         this.passports = passports;
@@ -71,12 +75,24 @@ public class SmeController {
         return passports.retryAnchor(Api.smeId());
     }
 
+    private String lenderName(UUID lenderId) {
+        List<String> n = jdbc.queryForList("SELECT name FROM lenders WHERE id = ?", String.class, lenderId);
+        return n.isEmpty() ? "a lender" : n.get(0);
+    }
+
     @GetMapping("/offers")
     public List<Map<String, Object>> offers() {
         UUID smeId = Api.smeId();
         JsonNode score = scores.compute(smeId);
-        String industry = jdbc.queryForObject("SELECT industry FROM smes WHERE id = ?", String.class, smeId);
-        return offers.match(industry, score.path("net_score").asDouble());
+        return offers.match(offers.profile(smeId, score.path("net_score").asDouble()));
+    }
+
+    /** Every lender with a match percentage and the reason for each criterion (the "why not" view). */
+    @GetMapping("/offers/all")
+    public List<Map<String, Object>> allOffers() {
+        UUID smeId = Api.smeId();
+        JsonNode score = scores.compute(smeId);
+        return offers.evaluateAll(offers.profile(smeId, score.path("net_score").asDouble()));
     }
 
     @GetMapping("/sharing")
@@ -104,13 +120,17 @@ public class SmeController {
         jdbc.update("""
                 INSERT INTO shares (sme_id, lender_id) VALUES (?, ?)
                 ON CONFLICT (sme_id, lender_id) WHERE revoked_at IS NULL DO NOTHING""", smeId, lenderId);
+        audit.record("passport_shared", smeId, "Shared passport with " + lenderName(lenderId));
         return sharing();
     }
 
     @DeleteMapping("/sharing/{lenderId}")
     public List<Map<String, Object>> revoke(@PathVariable UUID lenderId) {
-        jdbc.update("UPDATE shares SET revoked_at = now() WHERE sme_id = ? AND lender_id = ? AND revoked_at IS NULL",
+        int revoked = jdbc.update("UPDATE shares SET revoked_at = now() WHERE sme_id = ? AND lender_id = ? AND revoked_at IS NULL",
                 Api.smeId(), lenderId);
+        if (revoked > 0) {
+            audit.record("share_revoked", Api.smeId(), "Revoked access for " + lenderName(lenderId));
+        }
         return sharing();
     }
 }

@@ -4,8 +4,18 @@
     "name": "Northbridge Bank",
     "lender_type": "bank",
     "min_score": 65,
-    "industry_preference": "textiles",
-    "max_loan_amount": 2000000
+    "industry_preference": null,
+    "industries": [
+      "textiles",
+      "manufacturing"
+    ],
+    "min_loan_amount": 200000,
+    "max_loan_amount": 2000000,
+    "min_years_in_operation": 3,
+    "min_monthly_revenue": 300000,
+    "max_flagged_pct": 5,
+    "base_rate": 9.5,
+    "rate_spread": 0.8
   },
   {
     "id": "a5ee1b67-ef42-559b-8eb8-d7fe60591e00",
@@ -13,7 +23,14 @@
     "lender_type": "nbfc",
     "min_score": 55,
     "industry_preference": null,
-    "max_loan_amount": 1000000
+    "industries": null,
+    "min_loan_amount": 100000,
+    "max_loan_amount": 1000000,
+    "min_years_in_operation": 1,
+    "min_monthly_revenue": 100000,
+    "max_flagged_pct": 10,
+    "base_rate": 11.0,
+    "rate_spread": 1.2
   },
   {
     "id": "0d2b4a0e-aaa8-5372-b8f1-3220e8395905",
@@ -21,30 +38,67 @@
     "lender_type": "bank",
     "min_score": 70,
     "industry_preference": null,
-    "max_loan_amount": 5000000
+    "industries": null,
+    "min_loan_amount": 1000000,
+    "max_loan_amount": 5000000,
+    "min_years_in_operation": 5,
+    "min_monthly_revenue": 800000,
+    "max_flagged_pct": 3,
+    "base_rate": 9.0,
+    "rate_spread": 0.6
   },
   {
     "id": "07c6e7ab-6f9b-55cb-baaf-b98b8ecb843d",
     "name": "Swift Finance NBFC",
     "lender_type": "nbfc",
     "min_score": 50,
-    "industry_preference": "trading",
-    "max_loan_amount": 1500000
+    "industry_preference": null,
+    "industries": [
+      "trading",
+      "retail"
+    ],
+    "min_loan_amount": 100000,
+    "max_loan_amount": 1500000,
+    "min_years_in_operation": 1,
+    "min_monthly_revenue": 150000,
+    "max_flagged_pct": 12,
+    "base_rate": 12.0,
+    "rate_spread": 1.4
   },
   {
     "id": "ae8bbc49-554e-594b-859e-fbd58d39176d",
     "name": "Anchor Commercial Bank",
     "lender_type": "bank",
     "min_score": 60,
-    "industry_preference": "manufacturing",
-    "max_loan_amount": 3000000
+    "industry_preference": null,
+    "industries": [
+      "manufacturing",
+      "textiles"
+    ],
+    "min_loan_amount": 500000,
+    "max_loan_amount": 3000000,
+    "min_years_in_operation": 3,
+    "min_monthly_revenue": 400000,
+    "max_flagged_pct": 4,
+    "base_rate": 9.8,
+    "rate_spread": 0.8
   },
   {
     "id": "7a5adb5c-532b-5dd0-8e37-0580e56e0f80",
     "name": "Horizon Credit NBFC",
     "lender_type": "nbfc",
     "min_score": 45,
-    "industry_preference": "services",
-    "max_loan_amount": 800000
+    "industry_preference": null,
+    "industries": [
+      "services",
+      "retail"
+    ],
+    "min_loan_amount": 50000,
+    "max_loan_amount": 800000,
+    "min_years_in_operation": 0,
+    "min_monthly_revenue": 50000,
+    "max_flagged_pct": 15,
+    "base_rate": 11.5,
+    "rate_spread": 1.3
   }
 ]

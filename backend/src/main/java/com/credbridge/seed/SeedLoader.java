@@ -5,6 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Date;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +60,12 @@ public class SeedLoader implements ApplicationRunner {
         }
         Integer lenders = jdbc.queryForObject("SELECT count(*)::int FROM lenders", Integer.class);
         if (lenders != null && lenders > 0) {
+            // Upgrade path: an older database that has the demo data but no loan book yet.
+            Integer loans = jdbc.queryForObject("SELECT count(*)::int FROM loans", Integer.class);
+            if (loans != null && loans == 0) {
+                tx.executeWithoutResult(s -> loadLoans());
+                log.info("Added the synthetic loan history to an existing database.");
+            }
             return;
         }
         tx.executeWithoutResult(s -> load());
@@ -65,9 +74,18 @@ public class SeedLoader implements ApplicationRunner {
 
     private void load() {
         for (Map<String, Object> l : read("lenders")) {
-            jdbc.update("INSERT INTO lenders (id, name, lender_type, min_score, industry_preference, max_loan_amount) VALUES (?,?,?,?,?,?)",
+            List<?> inds = (List<?>) l.get("industries");
+            jdbc.update("""
+                    INSERT INTO lenders (id, name, lender_type, min_score, industry_preference, max_loan_amount,
+                        industries, min_loan_amount, min_years_in_operation, min_monthly_revenue, max_flagged_pct,
+                        base_rate, rate_spread)
+                    VALUES (?,?,?,?,?,?, string_to_array(?, ','), ?,?,?,?,?,?)""",
                     uuid(l, "id"), l.get("name"), l.get("lender_type"), num(l.get("min_score")),
-                    l.get("industry_preference"), num(l.get("max_loan_amount")));
+                    l.get("industry_preference"), num(l.get("max_loan_amount")),
+                    inds == null ? null : String.join(",", inds.stream().map(Object::toString).toList()),
+                    num(l.get("min_loan_amount")), num(l.get("min_years_in_operation")),
+                    num(l.get("min_monthly_revenue")), num(l.get("max_flagged_pct")),
+                    num(l.get("base_rate")), num(l.get("rate_spread")));
         }
         for (Map<String, Object> m : read("industry_macro")) {
             jdbc.update("INSERT INTO industry_macro (industry, trend, capex_cycle, policy_boost, note) VALUES (?,?,?,?,?)",
@@ -126,11 +144,33 @@ public class SeedLoader implements ApplicationRunner {
                     num(r.get("pnl_revenue")), num(r.get("pnl_expense")), num(r.get("balance_sheet_assets")),
                     num(r.get("balance_sheet_liabilities")));
         }
+        loadLoans();
         for (Map<String, Object> f : read("entity_flows")) {
             jdbc.update("INSERT INTO entity_flows (id, from_entity, to_entity, amount, flow_date, source) VALUES (?,?,?,?,?,?)",
                     uuid(f, "id"), f.get("from_entity"), f.get("to_entity"), num(f.get("amount")),
                     date(f.get("flow_date")), f.get("source"));
         }
+    }
+
+    /** Synthetic portfolio history. Ages are stored as "hours ago" so the last-24-hours numbers stay live. */
+    private void loadLoans() {
+        Instant now = Instant.now();
+        jdbc.batchUpdate("""
+                INSERT INTO loans (id, sme_id, borrower_name, industry, lender_id, score_at_application, amount_requested,
+                    amount_disbursed, interest_rate, tenor_months, status, days_past_due, is_synthetic,
+                    applied_at, decided_at, disbursed_at, closed_at)
+                VALUES (?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, TRUE, ?, ?, ?, ?)""",
+                read("loans").stream().map(l -> new Object[] {
+                        uuid(l, "id"), l.get("borrower_name"), l.get("industry"), uuid(l, "lender_id"),
+                        num(l.get("score_at_application")), num(l.get("amount_requested")),
+                        l.get("amount_disbursed") == null ? null : num(l.get("amount_disbursed")),
+                        num(l.get("interest_rate")), l.get("tenor_months"), l.get("status"), l.get("days_past_due"),
+                        ago(now, l.get("applied_hours_ago")), ago(now, l.get("decided_hours_ago")),
+                        ago(now, l.get("disbursed_hours_ago")), ago(now, l.get("closed_hours_ago"))}).toList());
+    }
+
+    private static Timestamp ago(Instant now, Object hours) {
+        return hours == null ? null : Timestamp.from(now.minus(((Number) hours).longValue(), ChronoUnit.HOURS));
     }
 
     private List<Map<String, Object>> read(String name) {

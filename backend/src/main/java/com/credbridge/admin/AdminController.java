@@ -47,13 +47,18 @@ public class AdminController {
         UUID id = (UUID) sme.get("id");
         List<VerificationResult> results = verification.run(id);
         Map<String, Long> summary = VerificationService.summarize(results);
-        Integer connected = jdbc.queryForObject(
-                "SELECT count(*)::int FROM data_sources WHERE sme_id = ? AND status = 'connected'", Integer.class, id);
-        Integer total = jdbc.queryForObject("SELECT count(*)::int FROM data_sources WHERE sme_id = ?", Integer.class, id);
-        Integer shared = jdbc.queryForObject(
-                "SELECT count(*)::int FROM shares WHERE sme_id = ? AND revoked_at IS NULL", Integer.class, id);
-        List<Map<String, Object>> latest = jdbc.queryForList(
-                "SELECT net_score::float8 AS net, excluded FROM scores WHERE sme_id = ? ORDER BY computed_at DESC LIMIT 1", id);
+        // One query instead of four: every extra round trip to a hosted database costs real time.
+        Map<String, Object> facts = jdbc.queryForMap("""
+                SELECT (SELECT count(*)::int FROM data_sources WHERE sme_id = ? AND status = 'connected') AS connected,
+                       (SELECT count(*)::int FROM data_sources WHERE sme_id = ?) AS total,
+                       (SELECT count(*)::int FROM shares WHERE sme_id = ? AND revoked_at IS NULL) AS shared,
+                       (SELECT net_score::float8 FROM scores WHERE sme_id = ? ORDER BY computed_at DESC LIMIT 1) AS net,
+                       (SELECT excluded FROM scores WHERE sme_id = ? ORDER BY computed_at DESC LIMIT 1) AS excluded""",
+                id, id, id, id, id);
+        Integer connected = (Integer) facts.get("connected");
+        Integer total = (Integer) facts.get("total");
+        Integer shared = (Integer) facts.get("shared");
+        List<Map<String, Object>> latest = facts.get("net") == null ? List.of() : List.of(facts);
 
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("id", id);
@@ -74,7 +79,7 @@ public class AdminController {
 
     @GetMapping("/smes")
     public List<Map<String, Object>> smeList() {
-        return smes().stream().map(this::row).toList();
+        return smes().parallelStream().map(this::row).toList();
     }
 
     @GetMapping("/overview")

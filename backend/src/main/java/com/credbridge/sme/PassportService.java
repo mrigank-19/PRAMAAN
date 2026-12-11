@@ -1,5 +1,6 @@
 package com.credbridge.sme;
 
+import com.credbridge.audit.AuditService;
 import com.credbridge.chain.ChainService;
 import com.credbridge.verification.VerificationService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -35,9 +36,11 @@ public class PassportService {
     private final ScoreService scores;
     private final VerificationService verification;
     private final ChainService chain;
+    private final AuditService audit;
 
     public PassportService(JdbcTemplate jdbc, ProgressService progress, ScoreService scores,
-                           VerificationService verification, ChainService chain) {
+                           VerificationService verification, ChainService chain, AuditService audit) {
+        this.audit = audit;
         this.jdbc = jdbc;
         this.progress = progress;
         this.scores = scores;
@@ -87,8 +90,9 @@ public class PassportService {
                 INSERT INTO passports (id, sme_id, passport_hash, verification_level, net_score, issued_at, chain_status)
                 VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 id, smeId, hash, level, net, Timestamp.from(issued), chain.enabled() ? "pending" : "not_anchored");
+        audit.record("passport_issued", smeId, "Passport " + id + " issued, net score " + net.toPlainString());
         if (chain.enabled()) {
-            startAnchoring(id, hash);
+            startAnchoring(id, hash, smeId);
         }
         return latest(smeId);
     }
@@ -100,22 +104,24 @@ public class PassportService {
         if (!chain.enabled()) throw new ResponseStatusException(HttpStatus.CONFLICT, "Blockchain is not configured");
         if ("failed".equals(p.get("chainStatus"))) {
             jdbc.update("UPDATE passports SET chain_status = 'pending', chain_error = NULL WHERE id = ?::uuid", p.get("id"));
-            startAnchoring(UUID.fromString((String) p.get("id")), (String) p.get("passportHash"));
+            startAnchoring(UUID.fromString((String) p.get("id")), (String) p.get("passportHash"), smeId);
         }
         return latest(smeId);
     }
 
-    private void startAnchoring(UUID id, String hash) {
+    private void startAnchoring(UUID id, String hash, UUID smeId) {
         ANCHOR_POOL.submit(() -> {
             try {
                 String tx = chain.anchor(id, hash);
                 jdbc.update("UPDATE passports SET chain_status = 'anchored', chain_tx = ?, chain_anchored_at = now() WHERE id = ?",
                         tx, id);
+                audit.record("system", null, smeId, "passport_anchored", "Passport " + id + " recorded on the blockchain");
             } catch (Exception e) {
                 log.warn("Anchoring passport {} failed: {}", id, e.toString());
                 String msg = String.valueOf(e.getMessage());
                 jdbc.update("UPDATE passports SET chain_status = 'failed', chain_error = ? WHERE id = ?",
                         msg.length() > 300 ? msg.substring(0, 300) : msg, id);
+                audit.record("system", null, smeId, "passport_anchor_failed", "Passport " + id + ": " + (msg.length() > 120 ? msg.substring(0, 120) : msg));
             }
         });
     }

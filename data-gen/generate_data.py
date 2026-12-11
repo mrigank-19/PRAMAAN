@@ -469,26 +469,141 @@ def gen_itr_summaries():
     return rows
 
 
+LENDER_CRITERIA = [
+    # name, type, min_score, industries (None = any), min_loan, max_loan, min_years, min_monthly_revenue,
+    # max_flagged_pct, base_rate, rate_spread (percentage points added per 10 score points below 100)
+    ("Northbridge Bank", "bank", 65, ["textiles", "manufacturing"], 200000, 2000000, 3, 300000, 5, 9.5, 0.8),
+    ("Vertex NBFC", "nbfc", 55, None, 100000, 1000000, 1, 100000, 10, 11.0, 1.2),
+    ("Capital Trust Bank", "bank", 70, None, 1000000, 5000000, 5, 800000, 3, 9.0, 0.6),
+    ("Swift Finance NBFC", "nbfc", 50, ["trading", "retail"], 100000, 1500000, 1, 150000, 12, 12.0, 1.4),
+    ("Anchor Commercial Bank", "bank", 60, ["manufacturing", "textiles"], 500000, 3000000, 3, 400000, 4, 9.8, 0.8),
+    ("Horizon Credit NBFC", "nbfc", 45, ["services", "retail"], 50000, 800000, 0, 50000, 15, 11.5, 1.3),
+]
+
+
 def gen_lenders():
-    lenders = [
-        ("Northbridge Bank", "bank", 65, "textiles", 2000000),
-        ("Vertex NBFC", "nbfc", 55, None, 1000000),
-        ("Capital Trust Bank", "bank", 70, None, 5000000),
-        ("Swift Finance NBFC", "nbfc", 50, "trading", 1500000),
-        ("Anchor Commercial Bank", "bank", 60, "manufacturing", 3000000),
-        ("Horizon Credit NBFC", "nbfc", 45, "services", 800000),
-    ]
     return [
         {
             "id": stable_id("lender", name),
             "name": name,
             "lender_type": ltype,
             "min_score": min_score,
-            "industry_preference": pref,
-            "max_loan_amount": max_amt,
+            "industry_preference": industries[0] if industries and len(industries) == 1 else None,
+            "industries": industries,
+            "min_loan_amount": min_loan,
+            "max_loan_amount": max_loan,
+            "min_years_in_operation": min_years,
+            "min_monthly_revenue": min_rev,
+            "max_flagged_pct": max_flag,
+            "base_rate": base,
+            "rate_spread": spread,
         }
-        for name, ltype, min_score, pref, max_amt in lenders
+        for name, ltype, min_score, industries, min_loan, max_loan, min_years, min_rev, max_flag, base, spread in LENDER_CRITERIA
     ]
+
+
+# ---------------------------------------------------------------------------
+# Synthetic loan book (hackathon demo only). A platform dashboard needs history to show:
+# disbursals, repayments and defaults. These rows are made up, tagged is_synthetic, and use
+# *relative* ages (hours/days ago) so "disbursed in the last 24 hours" stays meaningful whenever
+# the database is seeded. Default odds depend on the industry cycle and on the score at application.
+# ---------------------------------------------------------------------------
+
+INDUSTRY_DEFAULT_ODDS = {
+    "trading": 0.21,         # down cycle, margins squeezed
+    "retail": 0.11,
+    "services": 0.12,
+    "textiles": 0.07,
+    "manufacturing": 0.08,
+}
+NAME_PARTS = {
+    "textiles": ["Weave", "Loom", "Fabric", "Yarn", "Garment"],
+    "trading": ["Traders", "Exports", "Distributors", "Commodities", "Wholesale"],
+    "manufacturing": ["Works", "Industries", "Fabricators", "Components", "Engineering"],
+    "retail": ["Mart", "Stores", "Bazaar", "Retail", "Emporium"],
+    "services": ["Solutions", "Consulting", "Logistics", "Digital", "Services"],
+}
+FIRST = ["Sharma", "Patel", "Iyer", "Reddy", "Khan", "Singh", "Nair", "Gupta", "Joshi", "Bose",
+         "Mehta", "Das", "Rao", "Verma", "Kulkarni", "Chopra", "Menon", "Saha", "Shah", "Pillai"]
+
+
+def gen_loans(lenders):
+    rng = random.Random(2026)
+    rows = []
+    n = 1400
+    for i in range(n):
+        industry = rng.choices(list(INDUSTRY_DEFAULT_ODDS), weights=[18, 20, 22, 24, 16])[0]
+        lender = rng.choice(lenders)
+        score = max(30.0, min(99.0, rng.gauss(72, 14)))
+        amount = round(rng.choice([2, 3, 4, 5, 6, 8, 10, 12, 15, 20]) * 100000 * rng.uniform(0.8, 1.2), -3)
+        tenor = rng.choice([3, 6, 6, 9, 12, 12, 18])
+        rate = round(max(9.0, min(20.0, 18 - (score - 40) * 0.12)), 1)
+        age_days = rng.uniform(0, 330)          # when the application was made
+        row = {
+            "id": stable_id("loan", str(i)),
+            "borrower_name": f"{rng.choice(FIRST)} {rng.choice(NAME_PARTS[industry])}",
+            "industry": industry,
+            "lender_id": lender["id"],
+            "score_at_application": round(score, 1),
+            "amount_requested": amount,
+            "interest_rate": rate,
+            "tenor_months": tenor,
+            "applied_hours_ago": round(age_days * 24),
+            "status": "applied",
+            "amount_disbursed": None,
+            "decided_hours_ago": None,
+            "disbursed_hours_ago": None,
+            "closed_hours_ago": None,
+            "days_past_due": 0,
+        }
+        min_score = lender["min_score"]
+        roll = rng.random()
+        if age_days < 3 and roll < 0.5:
+            pass                                   # still waiting for a decision
+        elif score < min_score - 8 or roll > 0.9:
+            row["status"] = "rejected"
+            row["decided_hours_ago"] = max(0, row["applied_hours_ago"] - rng.randint(4, 60))
+        else:
+            decided = max(0, row["applied_hours_ago"] - rng.randint(4, 72))
+            row["decided_hours_ago"] = decided
+            if rng.random() < 0.05 and decided < 96:
+                row["status"] = "approved"         # approved, not yet paid out
+            else:
+                disbursed = max(0, decided - rng.randint(2, 48))
+                row["status"] = "disbursed"
+                row["amount_disbursed"] = amount
+                row["disbursed_hours_ago"] = disbursed
+                active_days = disbursed / 24
+                odds = INDUSTRY_DEFAULT_ODDS[industry]
+                odds *= 2.6 if score < 60 else (1.0 if score < 80 else 0.35)
+                if active_days >= 100 and rng.random() < odds:
+                    row["status"] = "defaulted"
+                    row["days_past_due"] = rng.randint(90, 170)
+                elif active_days > tenor * 30 and rng.random() < 0.9:
+                    row["status"] = "closed"
+                    row["closed_hours_ago"] = max(0, round(disbursed - tenor * 30 * 24))
+                elif active_days > 30 and rng.random() < 0.07 + (0.06 if score < 60 else 0):
+                    row["days_past_due"] = rng.randint(1, 60)
+        rows.append(row)
+    # A few payouts in the last 24 hours, so the dashboard has a live-looking number
+    for k in range(9):
+        i = n + k
+        industry = rng.choices(list(INDUSTRY_DEFAULT_ODDS), weights=[18, 20, 22, 24, 16])[0]
+        lender = rng.choice(lenders)
+        score = round(rng.uniform(66, 95), 1)
+        amount = round(rng.choice([3, 4, 5, 6, 8, 10, 12]) * 100000 * rng.uniform(0.9, 1.1), -3)
+        hrs = rng.randint(1, 23)
+        rows.append({
+            "id": stable_id("loan", str(i)),
+            "borrower_name": f"{rng.choice(FIRST)} {rng.choice(NAME_PARTS[industry])}",
+            "industry": industry, "lender_id": lender["id"], "score_at_application": score,
+            "amount_requested": amount, "interest_rate": round(max(9.0, min(20.0, 18 - (score - 40) * 0.12)), 1),
+            "tenor_months": rng.choice([6, 12, 18]), "applied_hours_ago": hrs + rng.randint(30, 80),
+            "status": "disbursed", "amount_disbursed": amount,
+            "decided_hours_ago": hrs + rng.randint(2, 20), "disbursed_hours_ago": hrs,
+            "closed_hours_ago": None, "days_past_due": 0,
+        })
+    return rows
 
 
 def gen_industry_macro():
@@ -526,7 +641,9 @@ def main():
     write_json("itr_summaries", gen_itr_summaries())
     write_json("utility_bills", utility)
     write_json("entity_flows", gen_entity_flows())
-    write_json("lenders", gen_lenders())
+    lenders = gen_lenders()
+    write_json("lenders", lenders)
+    write_json("loans", gen_loans(lenders))
     write_json("industry_macro", gen_industry_macro())
     print("Done.")
 

@@ -1,5 +1,6 @@
 package com.credbridge.auth;
 
+import com.credbridge.audit.AuditService;
 import com.credbridge.security.AuthUser;
 import com.credbridge.security.JwtService;
 import jakarta.validation.Valid;
@@ -35,7 +36,10 @@ public class AuthController {
     private final PasswordEncoder encoder;
     private final JwtService jwt;
 
-    public AuthController(JdbcTemplate jdbc, PasswordEncoder encoder, JwtService jwt) {
+    private final AuditService audit;
+
+    public AuthController(JdbcTemplate jdbc, PasswordEncoder encoder, JwtService jwt, AuditService audit) {
+        this.audit = audit;
         this.jdbc = jdbc;
         this.encoder = encoder;
         this.jwt = jwt;
@@ -59,6 +63,7 @@ public class AuthController {
         } catch (DuplicateKeyException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists");
         }
+        audit.record("owner", userId, smeId, "account_created", "New business account created");
         return session(new AuthUser(userId, "SME_OWNER", smeId), req.fullName().trim(), req.email().trim(),
                 req.mobile().trim());
     }
@@ -73,6 +78,9 @@ public class AuthController {
         }
         Map<String, Object> u = rows.get(0);
         AuthUser user = new AuthUser((UUID) u.get("id"), (String) u.get("role"), (UUID) u.get("sme_id"));
+        if (user.isAdmin()) {
+            audit.record("admin", user.userId(), null, "admin_login", "Admin signed in");
+        }
         return session(user, (String) u.get("full_name"), (String) u.get("email"), (String) u.get("mobile"));
     }
 

@@ -3,8 +3,12 @@ import { adminLogout } from "../lib/adminAuth";
 
 const NAV_ITEMS = [
   { to: "/admin", label: "Overview", end: true },
+  { to: "/admin/analytics", label: "Analytics" },
+  { to: "/admin/loans", label: "Loan Applications" },
   { to: "/admin/smes", label: "SME Management" },
   { to: "/admin/verification", label: "Data Verification" },
+  { to: "/admin/consent", label: "Consent & Audit" },
+  { to: "/admin/system", label: "System" },
 ];
 
 export default function AdminShell({ children }: { children: React.ReactNode }) {

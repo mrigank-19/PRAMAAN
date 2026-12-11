@@ -37,6 +37,16 @@ public class ScoringClient {
         return post("/fraud", loaded);
     }
 
+    /** True when the scoring service answers its health check. */
+    public boolean healthy() {
+        try {
+            JsonNode r = http.get().uri("/health").retrieve().body(JsonNode.class);
+            return r != null && "ok".equals(r.path("status").asText());
+        } catch (RestClientException e) {
+            return false;
+        }
+    }
+
     private JsonNode post(String path, SmeRecords body) {
         try {
             return http.post().uri(path).body(body.toPayload()).retrieve().body(JsonNode.class);

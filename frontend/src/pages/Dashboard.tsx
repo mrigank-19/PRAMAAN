@@ -3,9 +3,11 @@ import { Link } from "react-router-dom";
 import AppShell from "../components/AppShell";
 import { fetchBusiness } from "../lib/business";
 import { fetchScore } from "../lib/scoring";
-import { fetchOffers } from "../lib/offers";
+import { fetchAllMatches, fetchOffers } from "../lib/offers";
 import { fetchPassport, generatePassport, Passport, retryAnchor } from "../lib/passport";
 import { fetchSharing } from "../lib/sharing";
+import { applyForLoan, fetchMyLoans } from "../lib/loans";
+import { inr } from "../lib/format";
 import { errorMessage, useAsync } from "../lib/useAsync";
 
 export default function Dashboard() {
@@ -16,8 +18,13 @@ export default function Dashboard() {
   // Score, offers and passport only matter once verification is complete.
   const score = useAsync(async () => (complete ? fetchScore() : null), [complete]);
   const offersState = useAsync(async () => (complete ? fetchOffers() : []), [complete]);
+  const matchesState = useAsync(async () => (complete ? fetchAllMatches() : []), [complete]);
+  const [showWhy, setShowWhy] = useState(false);
   const passportState = useAsync(fetchPassport, []);
   const sharing = useAsync(fetchSharing, []);
+  const myLoans = useAsync(fetchMyLoans, []);
+  const [applying, setApplying] = useState<string | null>(null);
+  const [loanError, setLoanError] = useState("");
 
   const [generated, setGenerated] = useState<Passport | null>(null);
   const [passportError, setPassportError] = useState("");
@@ -42,6 +49,19 @@ export default function Dashboard() {
     }, 2500);
     return () => clearInterval(t);
   }, [anchoring]);
+
+  async function handleApply(lenderId: string, amount: number) {
+    setApplying(lenderId);
+    setLoanError("");
+    try {
+      await applyForLoan(lenderId, amount);
+      myLoans.reload();
+    } catch (e) {
+      setLoanError(errorMessage(e));
+    } finally {
+      setApplying(null);
+    }
+  }
 
   async function handleRetryAnchor() {
     try {
@@ -169,6 +189,23 @@ export default function Dashboard() {
         </div>
       )}
 
+      {loanError && <div className="cb-error">{loanError}</div>}
+      {(myLoans.data ?? []).length > 0 && (
+        <div className="cb-card" style={{ marginBottom: 20 }} data-testid="my-loans">
+          <strong>Your loan applications</strong>
+          <ul style={{ paddingLeft: 18 }}>
+            {(myLoans.data ?? []).map((l) => (
+              <li key={l.id}>
+                {l.lenderName}: {inr(l.amountRequested)} over {l.tenorMonths} months. Status:{" "}
+                <strong>
+                  {({ applied: "Sent to lender", approved: "Approved by lender", rejected: "Declined by lender", disbursed: "Paid out" } as Record<string, string>)[l.status] ?? l.status}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
       <div className="cb-grid-2">
         <div className="cb-card">
           <div style={{ fontSize: "1.8rem", fontWeight: 700 }}>{sharedCount}</div>
@@ -189,13 +226,53 @@ export default function Dashboard() {
             </p>
           ) : (
             <ul style={{ paddingLeft: 18 }}>
-              {offers.map((o) => (
-                <li key={o.lender.id}>
-                  {o.lender.name}: ₹{o.indicativeAmount.toLocaleString("en-IN")} at {o.interestRate}%
-                </li>
-              ))}
+              {offers.map((o) => {
+                const open = (myLoans.data ?? []).some(
+                  (l) => l.lenderId === o.lender.id && ["applied", "approved", "disbursed"].includes(l.status),
+                );
+                return (
+                  <li key={o.lender.id} style={{ marginBottom: 6 }}>
+                    <strong>{o.lender.name}</strong> <span className="cb-badge" data-testid="match-pct">{o.matchPercent}% match</span>
+                    <br />₹{o.indicativeAmount.toLocaleString("en-IN")} at {o.interestRate}%{" "}
+                    {passport ? (
+                      <button
+                        className="cb-btn"
+                        disabled={open || applying === o.lender.id}
+                        onClick={() => handleApply(o.lender.id, o.indicativeAmount)}
+                      >
+                        {open ? "Applied" : applying === o.lender.id ? "Applying..." : "Apply"}
+                      </button>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           )}
+          {complete && (matchesState.data ?? []).length > 0 ? (
+            <>
+              <button className="cb-btn" data-testid="why-toggle" onClick={() => setShowWhy((v) => !v)}>
+                {showWhy ? "Hide lender fit" : "See how every lender fits"}
+              </button>
+              {showWhy ? (
+                <div data-testid="why-list" style={{ marginTop: 10 }}>
+                  {(matchesState.data ?? []).map((m) => (
+                    <details key={m.lender.id} style={{ marginBottom: 6 }}>
+                      <summary>
+                        {m.lender.name}: {m.matchPercent}% match {m.eligible ? "(eligible)" : "(not eligible)"}
+                      </summary>
+                      <ul style={{ paddingLeft: 18 }}>
+                        {m.reasons.map((r) => (
+                          <li key={r.criterion} style={{ color: r.met ? "inherit" : "#b3261e" }}>
+                            {r.met ? "✓" : "✗"} {r.criterion}: {r.text}
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ))}
+                </div>
+              ) : null}
+            </>
+          ) : null}
         </div>
       </div>
     </AppShell>

@@ -116,6 +116,17 @@ public class ChainService {
         return receipt.getTransactionHash();
     }
 
+    /** Latest block number, or empty when the chain is off or unreachable. */
+    public Optional<Long> blockNumber() {
+        if (!enabled()) return Optional.empty();
+        try {
+            init();
+            return Optional.of(web3j.ethBlockNumber().send().getBlockNumber().longValueExact());
+        } catch (Exception e) {
+            return Optional.empty();
+        }
+    }
+
     /** Reads what the chain holds for this passport, if anything. */
     public Optional<OnChain> read(UUID passportId) throws Exception {
         init();

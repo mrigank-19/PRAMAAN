@@ -37,8 +37,28 @@ public class VerificationService {
         this.jdbc = jdbc;
     }
 
+    // Admin pages ask for every business's results on every click. Recomputing means reading thousands of rows
+    // and calling the scoring service, so keep the answer briefly; connecting a source clears it.
+    private static final long CACHE_MS = 5 * 60 * 1000;
+    private record Cached(List<VerificationResult> results, long at) {}
+    private final java.util.concurrent.ConcurrentHashMap<UUID, Cached> cache = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public void evict(UUID smeId) {
+        cache.remove(smeId);
+    }
+
     @Transactional
     public List<VerificationResult> run(UUID smeId) {
+        Cached hit = cache.get(smeId);
+        if (hit != null && System.currentTimeMillis() - hit.at() < CACHE_MS) {
+            return hit.results();
+        }
+        List<VerificationResult> fresh = compute(smeId);
+        cache.put(smeId, new Cached(fresh, System.currentTimeMillis()));
+        return fresh;
+    }
+
+    private List<VerificationResult> compute(UUID smeId) {
         SmeRecords rec = records.load(smeId);
         JsonNode fraud = scoring.fraud(rec);
 
@@ -56,10 +76,14 @@ public class VerificationService {
         results.addAll(checkUtility(rec));
 
         jdbc.update("DELETE FROM verification_results WHERE sme_id = ?", smeId);
-        for (VerificationResult r : results) {
-            jdbc.update("INSERT INTO verification_results (sme_id, source_type, status, detail) VALUES (?, ?, ?, ?)",
-                    smeId, r.sourceType(), r.status(), r.detail());
-        }
+        // One batched round trip: over a hosted database, hundreds of single inserts take minutes.
+        jdbc.batchUpdate("INSERT INTO verification_results (sme_id, source_type, status, detail) VALUES (?, ?, ?, ?)",
+                results, 500, (ps, r) -> {
+                    ps.setObject(1, smeId);
+                    ps.setString(2, r.sourceType());
+                    ps.setString(3, r.status());
+                    ps.setString(4, r.detail());
+                });
         return results;
     }
 
