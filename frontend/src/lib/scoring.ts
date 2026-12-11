@@ -1,9 +1,4 @@
-// Talks to the Python scoring service (scoring/main.py). That service must
-// be running locally (uvicorn main:app --reload --port 8000) for this to
-// return real data — there's no fallback score computed in the browser,
-// since the whole point is that the score comes from the trained model.
-
-const API_BASE = import.meta.env.VITE_SCORING_API_URL ?? "http://localhost:8000";
+import { api } from "./api";
 
 export interface FactorReason {
   factor: string;
@@ -30,20 +25,5 @@ export interface ScoreResult {
   exclusion_reason: string | null;
 }
 
-export class ScoringServiceError extends Error {}
-
-export async function fetchScore(smeId: string): Promise<ScoreResult> {
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}/score/${smeId}`);
-  } catch {
-    throw new ScoringServiceError(
-      `Couldn't reach the scoring service at ${API_BASE}. Make sure it's running: ` +
-        `cd scoring && uvicorn main:app --reload --port 8000`
-    );
-  }
-  if (!res.ok) {
-    throw new ScoringServiceError(`Scoring service returned an error (HTTP ${res.status}).`);
-  }
-  return (await res.json()) as ScoreResult;
-}
+// Computed by the Python scoring service via the backend.
+export const fetchScore = () => api<ScoreResult>("/api/score");

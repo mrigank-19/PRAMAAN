@@ -1,8 +1,7 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { logout } from "../lib/auth";
-import { listSmes } from "../lib/verification";
-import { getDemoSmeId, setDemoSmeId } from "../lib/demoSme";
-import { useState } from "react";
+import { fetchBusiness } from "../lib/business";
+import { useAsync } from "../lib/useAsync";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard" },
@@ -14,19 +13,10 @@ const NAV_ITEMS = [
   { to: "/settings", label: "Settings" },
 ];
 
-// Minimal app shell for Stage 3+. Gets a real sidebar once the designs land;
-// for now it's just enough structure to move between screens.
+// Minimal app shell. Gets a real sidebar once the designs land.
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
-  const [smeId, setSmeId] = useState(getDemoSmeId());
-  const smes = listSmes();
-
-  function handleSmeChange(id: string) {
-    setDemoSmeId(id);
-    setSmeId(id);
-    // Re-render pages that read the demo SME from localStorage.
-    window.location.reload();
-  }
+  const business = useAsync(fetchBusiness, []);
 
   function handleLogout() {
     logout();
@@ -51,24 +41,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               {item.label}
             </NavLink>
           ))}
-          <select
-            value={smeId}
-            onChange={(e) => handleSmeChange(e.target.value)}
-            title="Demo business data (stand-in until the backend links a real account)"
-            style={{
-              padding: "8px 10px",
-              borderRadius: 8,
-              border: "1px solid var(--cb-border)",
-              background: "var(--cb-surface)",
-              color: "var(--cb-text)",
-            }}
-          >
-            {smes.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.business_name}
-              </option>
-            ))}
-          </select>
+          {business.data?.details && (
+            <span style={{ color: "var(--cb-text-dim)", alignSelf: "center" }}>
+              {business.data.details.businessName}
+            </span>
+          )}
           <button className="cb-btn" onClick={handleLogout}>
             Log out
           </button>

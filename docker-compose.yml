@@ -1,0 +1,42 @@
+# Local full stack. For a hosted database (Neon), set DATABASE_URL in .env and
+# run only `backend` and `scoring` (docker compose up backend scoring).
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: credbridge
+      POSTGRES_PASSWORD: credbridge
+      POSTGRES_DB: credbridge
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  scoring:
+    build:
+      context: .
+      dockerfile: scoring/Dockerfile
+    ports:
+      - "8000:8000"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://credbridge:credbridge@postgres:5432/credbridge}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ characters) in .env}
+      SCORING_URL: http://scoring:8000
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      BLOCKCHAIN_RPC_URL: ${BLOCKCHAIN_RPC_URL:-}
+      BLOCKCHAIN_PRIVATE_KEY: ${BLOCKCHAIN_PRIVATE_KEY:-}
+      BLOCKCHAIN_CONTRACT: ${BLOCKCHAIN_CONTRACT:-}
+      BLOCKCHAIN_NETWORK_NAME: ${BLOCKCHAIN_NETWORK_NAME:-Local test chain}
+      BLOCKCHAIN_EXPLORER_TX_URL: ${BLOCKCHAIN_EXPLORER_TX_URL:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - scoring
+
+volumes:
+  pgdata:

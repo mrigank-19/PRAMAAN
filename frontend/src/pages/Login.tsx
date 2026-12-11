@@ -1,30 +1,31 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getStoredUser, login } from "../lib/auth";
-import { isOnboardingComplete } from "../lib/business";
+import { login } from "../lib/auth";
+import { fetchBusiness } from "../lib/business";
+import { errorMessage } from "../lib/useAsync";
 
 export default function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    const user = login(email, password);
-    if (!user) {
-      const existing = getStoredUser();
-      setError(
-        existing
-          ? "Email or password is incorrect."
-          : "No account found yet in this browser. Sign up first."
-      );
-      return;
+    setSubmitting(true);
+    try {
+      await login(email, password);
+      // Returning users with finished onboarding go straight to the dashboard.
+      // Anyone who signed up but left onboarding partway resumes it here.
+      const business = await fetchBusiness();
+      navigate(business.onboardingComplete ? "/dashboard" : "/onboarding");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : errorMessage(err));
+    } finally {
+      setSubmitting(false);
     }
-    // Returning users with finished onboarding go straight to the dashboard.
-    // Anyone who signed up but left onboarding partway resumes it here.
-    navigate(isOnboardingComplete() ? "/dashboard" : "/onboarding");
   }
 
   return (
@@ -54,12 +55,15 @@ export default function Login() {
               autoComplete="current-password"
             />
           </div>
-          <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }}>
-            Log in
+          <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }} disabled={submitting}>
+            {submitting ? "Logging in..." : "Log in"}
           </button>
         </form>
         <div className="cb-form-footer">
           New to CredBridge? <Link to="/">Go to homepage</Link>
+        </div>
+        <div className="cb-form-footer" style={{ color: "var(--cb-text-dim)", fontSize: "0.85rem" }}>
+          Demo accounts (password <code>demo1234</code>): sunrise@demo.in, apex@demo.in, newventure@demo.in
         </div>
       </div>
     </div>

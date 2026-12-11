@@ -6,9 +6,9 @@ consistent so the verification/scoring story holds together.
 
 ## 0. Setup before you present
 
-- `cd frontend && npm run dev` (leave running)
-- `cd scoring && python -m uvicorn main:app --reload --port 8000` (leave running)
-- Clear browser localStorage for a clean run (DevTools → Application → Local Storage → clear), or use a fresh incognito window.
+- Start scoring service, backend and frontend (see README).
+- Use a fresh incognito window for the signup walkthrough.
+- Demo logins (password `demo1234`): sunrise@demo.in, apex@demo.in, newventure@demo.in. Admin: admin@credbridge.demo / admin123.
 
 ## 1. The problem (30s, spoken, no screen needed)
 
@@ -32,9 +32,8 @@ and fraud, and scored by a real ML model — not a lookup table.
 
 ## 3. Connect Data + Verification Centre (1.5 min)
 
-- Switch to a demo persona with real history: use the persona switcher in
-  the nav (top right) — pick **Sunrise Textiles** (the clean one) first.
-- Connect Data: connect bank / GST / invoices / shipping.
+- Log in as **sunrise@demo.in** (the clean one).
+- Connect Data: connect Utility bills to reach 8/8 and unlock the passport.
 - Verification Centre: show the checks running — invoices matched against
   bank credits and shipments, GST filings cross-checked against bank
   inflow, utility use checked against claimed sales volume, bank
@@ -43,14 +42,15 @@ and fraud, and scored by a real ML model — not a lookup table.
 
 ## 4. The fraud story — Apex Traders (1.5 min, the highlight)
 
-- Switch persona to **Apex Traders**.
+- Log in as **apex@demo.in**.
 - Verification Centre: point out the flags —
   - a fake invoice with no matching bank credit and no shipment
   - a duplicate invoice number
   - GST under-reporting across several months
-  - **a circular/round-trip bank transaction** (money sent out, then the
-    same amount received back from the same party days later — classic
-    money-laundering/fake-trade pattern)
+  - **a circular money flow found by the transaction graph** (₹8 lakh sent
+    to Shell Trading Co, which passes it to Delta Exports, which pays
+    ₹7.8 lakh back to the business within 4 days — only visible when the
+    business's statement is joined with counterparty network data)
 - Go to Credit Profile: show that Apex is **excluded from scoring
   entirely** — no numeric score, flagged for manual review. Say why: "We
   don't give a credit score to a business where we've detected likely
@@ -59,8 +59,7 @@ and fraud, and scored by a real ML model — not a lookup table.
 
 ## 5. Credit Profile + Scoring explainability (1.5 min)
 
-- Switch back to **Sunrise Textiles** (or **New Venture Co** for the
-  thin-file story).
+- Log in as **sunrise@demo.in** (or **newventure@demo.in** for the thin-file story).
 - Credit Profile: show base score, macro adjustment (industry up/down
   cycle, capex cycle, policy boost — shown separately and labelled), net
   score, and the ranked factor explanations (SHAP-based — "inflow

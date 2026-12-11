@@ -1,17 +1,20 @@
 """
 Feature engineering for the CredBridge scoring model.
 
-Reads the same synthetic fixtures the verification engine uses
-(data-gen/output/*.json) so the two stay consistent: whatever runs in
-production (reading the same raw records, whichever source they came from)
-only swaps this module's data loading, not the feature math itself.
+Stateless: the backend sends one SME's raw records (read from Postgres) in
+the request, and these functions turn them into model features. Nothing here
+reads files or a database, so the same math runs no matter where the records
+came from.
 """
 import json
 import statistics
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-DATA_DIR = Path(__file__).parent.parent / "data-gen" / "output"
+from graph_fraud import GraphResult, detect_cycles
+
+MACRO_PATH = Path(__file__).parent / "data" / "industry_macro.json"
 
 FEATURE_NAMES = [
     "inflow_stability",
@@ -40,50 +43,48 @@ FEATURE_LABELS = {
 }
 
 
-def _load(name: str) -> list[dict[str, Any]]:
-    with open(DATA_DIR / f"{name}.json") as f:
-        return json.load(f)
+with open(MACRO_PATH) as _f:
+    INDUSTRY_MACRO = {row["industry"]: row for row in json.load(_f)}
 
 
-class Fixtures:
-    """Loaded once, reused across requests."""
+@dataclass
+class Records:
+    sme: dict[str, Any]
+    bank_txns: list[dict[str, Any]] = field(default_factory=list)
+    gst_filings: list[dict[str, Any]] = field(default_factory=list)
+    invoices: list[dict[str, Any]] = field(default_factory=list)
+    shipping: list[dict[str, Any]] = field(default_factory=list)
+    utility: list[dict[str, Any]] = field(default_factory=list)
+    data_sources: list[dict[str, Any]] = field(default_factory=list)
+    entity_flows: list[dict[str, Any]] = field(default_factory=list)
+    _graph: GraphResult | None = None
 
-    def __init__(self) -> None:
-        self.smes = _load("smes")
-        self.bank_txns = _load("bank_transactions")
-        self.gst_filings = _load("gst_filings")
-        self.invoices = _load("invoices")
-        self.shipping = _load("shipping_records")
-        self.utility = _load("utility_bills")
-        self.data_sources = _load("data_sources")
-        self.industry_macro = {row["industry"]: row for row in _load("industry_macro")}
-
-    def sme(self, sme_id: str) -> dict[str, Any] | None:
-        return next((s for s in self.smes if s["id"] == sme_id), None)
-
-
-FIXTURES = Fixtures()
+    def graph(self) -> GraphResult:
+        if self._graph is None:
+            self._graph = detect_cycles(self.sme["id"], self.bank_txns, self.entity_flows)
+        return self._graph
 
 
 def _month_key(date_str: str) -> str:
     return date_str[:7]
 
 
-def _monthly_credit_totals(sme_id: str) -> dict[str, float]:
+def _monthly_credit_totals(rec: Records) -> dict[str, float]:
     totals: dict[str, float] = {}
-    for t in FIXTURES.bank_txns:
-        if t["sme_id"] == sme_id and t["direction"] == "credit" and not t["is_circular_flag"]:
+    sme_id = rec.sme["id"]
+    circ = rec.graph().circular_txn_ids
+    for t in rec.bank_txns:
+        if t["sme_id"] == sme_id and t["direction"] == "credit" and t["id"] not in circ:
             key = _month_key(t["txn_date"])
             totals[key] = totals.get(key, 0.0) + t["amount"]
     return totals
 
 
-def compute_features(sme_id: str) -> dict[str, float]:
-    sme = FIXTURES.sme(sme_id)
-    if sme is None:
-        raise ValueError(f"unknown sme_id {sme_id}")
+def compute_features(rec: Records) -> dict[str, float]:
+    sme = rec.sme
+    sme_id = sme["id"]
 
-    monthly_totals = _monthly_credit_totals(sme_id)
+    monthly_totals = _monthly_credit_totals(rec)
     months = sorted(monthly_totals.keys())
     values = [monthly_totals[m] for m in months]
 
@@ -107,7 +108,7 @@ def compute_features(sme_id: str) -> dict[str, float]:
         revenue_trend = 0.0
 
     # 3. Customer concentration: top buyer's share of invoiced revenue.
-    sme_invoices = [i for i in FIXTURES.invoices if i["sme_id"] == sme_id]
+    sme_invoices = [i for i in rec.invoices if i["sme_id"] == sme_id]
     total_invoiced = sum(i["amount"] for i in sme_invoices) or 1
     by_buyer: dict[str, float] = {}
     for i in sme_invoices:
@@ -115,7 +116,7 @@ def compute_features(sme_id: str) -> dict[str, float]:
     customer_concentration = (max(by_buyer.values()) / total_invoiced) if by_buyer else 0.0
 
     # 4. Tax compliance: GST declared revenue vs bank credits, closer to 1 is good.
-    sme_filings = [g for g in FIXTURES.gst_filings if g["sme_id"] == sme_id]
+    sme_filings = [g for g in rec.gst_filings if g["sme_id"] == sme_id]
     ratios = []
     for g in sme_filings:
         bank_total = monthly_totals.get(g["period"], 0.0)
@@ -124,7 +125,7 @@ def compute_features(sme_id: str) -> dict[str, float]:
     tax_compliance_ratio = statistics.mean(ratios) if ratios else 1.0
 
     # 5. Verified source ratio: connected sources / total sources tracked.
-    sme_sources = [d for d in FIXTURES.data_sources if d["sme_id"] == sme_id]
+    sme_sources = [d for d in rec.data_sources if d["sme_id"] == sme_id]
     verified_source_ratio = (
         sum(1 for d in sme_sources if d["status"] == "connected") / len(sme_sources)
         if sme_sources
@@ -133,11 +134,12 @@ def compute_features(sme_id: str) -> dict[str, float]:
 
     # 6. Flagged record ratio: invoices with no matching bank credit/shipment,
     # or explicit duplicate flags, as a share of all invoices.
+    circ_ids = rec.graph().circular_txn_ids
     sme_credits = [
-        t for t in FIXTURES.bank_txns
-        if t["sme_id"] == sme_id and t["direction"] == "credit" and not t["is_circular_flag"]
+        t for t in rec.bank_txns
+        if t["sme_id"] == sme_id and t["direction"] == "credit" and t["id"] not in circ_ids
     ]
-    sme_shipments = {s["invoice_id"] for s in FIXTURES.shipping if s["sme_id"] == sme_id}
+    sme_shipments = {s["invoice_id"] for s in rec.shipping if s["sme_id"] == sme_id}
     flagged = 0
     duplicate_seen: set[str] = set()
     has_duplicate = False
@@ -153,7 +155,7 @@ def compute_features(sme_id: str) -> dict[str, float]:
     flagged_record_ratio = flagged / len(sme_invoices) if sme_invoices else 0.0
 
     # 7. Utility consistency: invoiced-per-unit vs the genuine-persona baseline.
-    sme_utility = [u for u in FIXTURES.utility if u["sme_id"] == sme_id]
+    sme_utility = [u for u in rec.utility if u["sme_id"] == sme_id]
     total_units = sum(u["electricity_units"] for u in sme_utility)
     if total_units > 0 and total_invoiced > 0:
         invoice_per_unit = total_invoiced / total_units
@@ -165,9 +167,7 @@ def compute_features(sme_id: str) -> dict[str, float]:
 
     # 8/9. Explicit fraud flags.
     duplicate_invoice_flag = 1.0 if has_duplicate else 0.0
-    circular_txn_flag = 1.0 if any(
-        t["sme_id"] == sme_id and t["is_circular_flag"] for t in FIXTURES.bank_txns
-    ) else 0.0
+    circular_txn_flag = 1.0 if rec.graph().flagged else 0.0
 
     # 10. Years in operation, normalized (capped at 10 years).
     years_in_operation_norm = min(sme.get("years_in_operation", 0), 10) / 10
@@ -187,7 +187,7 @@ def compute_features(sme_id: str) -> dict[str, float]:
 
 
 def get_macro(industry: str) -> dict[str, Any]:
-    return FIXTURES.industry_macro.get(industry, {
+    return INDUSTRY_MACRO.get(industry, {
         "industry": industry, "trend": "up_cycle", "capex_cycle": False,
         "policy_boost": False, "note": "No macro data for this industry yet.",
     })

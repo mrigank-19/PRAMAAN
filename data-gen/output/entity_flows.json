@@ -1,0 +1,42 @@
+[
+  {
+    "id": "e7f3b9bf-dcd7-594d-937b-dc68702bb0fb",
+    "from_entity": "Buyer-128",
+    "to_entity": "Mehta Dyers",
+    "amount": 90000.0,
+    "flow_date": "2026-03-20",
+    "source": "gst_einvoice_network"
+  },
+  {
+    "id": "ea57e943-b597-5ca6-9e66-3817d72398d9",
+    "from_entity": "Buyer-111",
+    "to_entity": "Gujarat Packaging",
+    "amount": 140000.0,
+    "flow_date": "2026-04-02",
+    "source": "gst_einvoice_network"
+  },
+  {
+    "id": "b94a404d-56d8-5609-9388-816fd3bc0259",
+    "from_entity": "Kothari Yarns",
+    "to_entity": "Rajkot Cotton Mills",
+    "amount": 210000.0,
+    "flow_date": "2026-05-11",
+    "source": "gst_einvoice_network"
+  },
+  {
+    "id": "3917a1f7-b484-5a79-9dd6-beeb733b486d",
+    "from_entity": "Delta Exports",
+    "to_entity": "Orbit Logistics",
+    "amount": 55000.0,
+    "flow_date": "2026-06-01",
+    "source": "gst_einvoice_network"
+  },
+  {
+    "id": "599c14a5-0f5f-52a2-997b-8f6e4cb83709",
+    "from_entity": "Shell Trading Co",
+    "to_entity": "Delta Exports",
+    "amount": 790400.0,
+    "flow_date": "2026-11-25",
+    "source": "gst_einvoice_network"
+  }
+]

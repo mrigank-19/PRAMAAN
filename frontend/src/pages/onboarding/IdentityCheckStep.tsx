@@ -1,5 +1,6 @@
 import { FormEvent, useState } from "react";
 import { runIdentityCheck } from "../../lib/business";
+import { errorMessage } from "../../lib/useAsync";
 
 export default function IdentityCheckStep({ onNext }: { onNext: () => void }) {
   const [ownerPan, setOwnerPan] = useState("");
@@ -7,7 +8,7 @@ export default function IdentityCheckStep({ onNext }: { onNext: () => void }) {
   const [error, setError] = useState("");
   const [checking, setChecking] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     if (!/^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(ownerPan)) {
@@ -19,13 +20,17 @@ export default function IdentityCheckStep({ onNext }: { onNext: () => void }) {
       return;
     }
     setChecking(true);
-    // Simulated DigiLocker round-trip. A real integration goes through
-    // DigiLocker's requester APIs (API Setu) or a sandbox wrapper.
-    setTimeout(() => {
-      runIdentityCheck(ownerPan, aadhaar);
-      setChecking(false);
+    // Simulated DigiLocker round-trip: the backend validates the PAN/Aadhaar
+    // shape and keeps only the last 4 Aadhaar digits. A real integration goes
+    // through DigiLocker's requester APIs (API Setu).
+    try {
+      await runIdentityCheck(ownerPan, aadhaar);
       onNext();
-    }, 600);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setChecking(false);
+    }
   }
 
   return (

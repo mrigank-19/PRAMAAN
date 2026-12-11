@@ -1,30 +1,40 @@
 import { useState } from "react";
-import { connectFirstDataSource, FirstDataSource } from "../../lib/business";
+import { connectSource, fetchDataSources } from "../../lib/dataSources";
+import { errorMessage, useAsync } from "../../lib/useAsync";
 
-const OPTIONS: { type: FirstDataSource["sourceType"]; label: string; recommended?: boolean }[] = [
+const OPTIONS: { type: string; label: string; recommended?: boolean }[] = [
   { type: "bank", label: "Bank statement", recommended: true },
   { type: "gst", label: "GST filings" },
   { type: "invoices", label: "Invoices" },
 ];
 
 export default function ConnectSourceStep({ onNext }: { onNext: () => void }) {
+  const sources = useAsync(fetchDataSources, []);
   const [connecting, setConnecting] = useState<string | null>(null);
-  const [connected, setConnected] = useState<Set<string>>(new Set());
+  const [justConnected, setJustConnected] = useState<Set<string>>(new Set());
+  const [error, setError] = useState("");
 
-  function handleConnect(type: FirstDataSource["sourceType"]) {
+  const connected = new Set([
+    ...(sources.data ?? []).filter((s) => s.status === "connected").map((s) => s.sourceType),
+    ...justConnected,
+  ]);
+
+  async function handleConnect(type: string) {
     setConnecting(type);
-    // Simulated connector call. A real one goes through Account Aggregator
-    // (bank), a GST service provider, or the SME's accounting software export.
-    setTimeout(() => {
-      connectFirstDataSource(type);
+    setError("");
+    try {
+      // Stands in for Account Aggregator (bank), a GST service provider, or an
+      // accounting-software export; the backend's synthetic connector supplies the records.
+      await connectSource(type);
+      setJustConnected((prev) => new Set(prev).add(type));
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
       setConnecting(null);
-      setConnected((prev) => new Set(prev).add(type));
-      // Stays on this screen — only one source is required to move on, but
-      // every option is still clickable so connecting more than one works too.
-    }, 600);
+    }
   }
 
-  const anyConnected = connected.size > 0;
+  const anyConnected = OPTIONS.some((o) => connected.has(o.type));
 
   return (
     <div>
@@ -33,6 +43,7 @@ export default function ConnectSourceStep({ onNext }: { onNext: () => void }) {
         We recommend starting with your bank statement. You can connect more now, or do the
         rest later from Connect Data.
       </p>
+      {error && <div className="cb-error">{error}</div>}
       <div style={{ display: "flex", flexDirection: "column", gap: 10, marginBottom: anyConnected ? 20 : 0 }}>
         {OPTIONS.map((opt) => {
           const isThisConnecting = connecting === opt.type;
@@ -43,7 +54,7 @@ export default function ConnectSourceStep({ onNext }: { onNext: () => void }) {
               className="cb-btn"
               style={{ display: "flex", justifyContent: "space-between", width: "100%" }}
               onClick={() => handleConnect(opt.type)}
-              disabled={connecting !== null || isThisConnected}
+              disabled={connecting !== null || isThisConnected || sources.loading}
             >
               <span>{opt.label}</span>
               <span style={{ color: isThisConnected ? "#6fcf97" : "var(--cb-text-dim)" }}>

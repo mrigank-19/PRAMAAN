@@ -1,107 +1,380 @@
 [
   {
+    "id": "488d8104-49e4-5dfb-8462-ad8677db1116",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-01",
+    "declared_revenue": 470276.01,
+    "filed_at": "2025-01-20"
+  },
+  {
+    "id": "7742ef7e-635e-5619-b707-7ac03d935655",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-02",
+    "declared_revenue": 509066.11,
+    "filed_at": "2025-02-20"
+  },
+  {
+    "id": "628a29d0-a6bd-500d-9bf6-834ad3c0a77f",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-03",
+    "declared_revenue": 508223.81,
+    "filed_at": "2025-03-20"
+  },
+  {
+    "id": "f293b014-7273-537f-b11e-7c60ce398f19",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-04",
+    "declared_revenue": 429577.52,
+    "filed_at": "2025-04-20"
+  },
+  {
+    "id": "495061e8-7cba-544a-bd74-ed96f842616a",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-05",
+    "declared_revenue": 476752.62,
+    "filed_at": "2025-05-20"
+  },
+  {
+    "id": "5350b2cb-baa4-562a-bc58-af743e53b4e5",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-06",
+    "declared_revenue": 442186.65,
+    "filed_at": "2025-06-20"
+  },
+  {
+    "id": "815f5ccd-3e56-5cc2-be75-8e32feeac6fc",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-07",
+    "declared_revenue": 453493.9,
+    "filed_at": "2025-07-20"
+  },
+  {
+    "id": "9091abc0-4fc1-51ce-8080-5d7978353002",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-08",
+    "declared_revenue": 508077.56,
+    "filed_at": "2025-08-20"
+  },
+  {
+    "id": "eab12d4a-cdf5-5e6d-aef3-52aae1903136",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-09",
+    "declared_revenue": 480410.11,
+    "filed_at": "2025-09-20"
+  },
+  {
+    "id": "d0bcc583-d63a-5f67-bde7-946b603b4711",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-10",
+    "declared_revenue": 598856.78,
+    "filed_at": "2025-10-20"
+  },
+  {
+    "id": "3b3bf816-fb52-5977-bbee-5a710bb2a7cd",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-11",
+    "declared_revenue": 591838.26,
+    "filed_at": "2025-11-20"
+  },
+  {
+    "id": "43d0ce1b-04ec-5ea1-a996-d725838ac8b4",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2025-12",
+    "declared_revenue": 419117.86,
+    "filed_at": "2025-12-20"
+  },
+  {
+    "id": "62e59ae7-68a8-554b-ac81-5ed3d9dcebbc",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2026-01",
+    "declared_revenue": 499088.26,
+    "filed_at": "2026-01-20"
+  },
+  {
+    "id": "90184d8c-2d36-591a-8bb8-5032f3e0908f",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2026-02",
+    "declared_revenue": 570876.71,
+    "filed_at": "2026-02-20"
+  },
+  {
+    "id": "a7e53ac9-b9df-5457-bc93-a933a548cf9c",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2026-03",
+    "declared_revenue": 470749.52,
+    "filed_at": "2026-03-20"
+  },
+  {
+    "id": "931209f4-645f-595b-996d-aee93632b84b",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2026-04",
+    "declared_revenue": 493144.37,
+    "filed_at": "2026-04-20"
+  },
+  {
+    "id": "f0e9880b-2c96-5c32-9345-7817f72cddab",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2026-05",
+    "declared_revenue": 551063.68,
+    "filed_at": "2026-05-20"
+  },
+  {
+    "id": "dc606922-d2cb-5b1d-ac57-5641711f9f1a",
+    "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
+    "period": "2026-06",
+    "declared_revenue": 503253.32,
+    "filed_at": "2026-06-20"
+  },
+  {
     "id": "c7b5111e-39fb-5647-8a71-25983f7313af",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-07",
-    "declared_revenue": 580501.79,
+    "declared_revenue": 496579.48,
     "filed_at": "2026-07-20"
   },
   {
     "id": "c99fd573-90b7-562b-83f9-9d40a64d8abd",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-08",
-    "declared_revenue": 561681.0,
+    "declared_revenue": 488473.47,
     "filed_at": "2026-08-20"
   },
   {
     "id": "a41caf92-9c6c-5a2d-b128-6032d8041001",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-09",
-    "declared_revenue": 552687.01,
+    "declared_revenue": 574843.99,
     "filed_at": "2026-09-20"
   },
   {
     "id": "a1d82199-fd29-5ba3-96ed-99028ea36474",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-10",
-    "declared_revenue": 552934.74,
+    "declared_revenue": 621357.07,
     "filed_at": "2026-10-20"
   },
   {
     "id": "c73d5347-26c5-53b0-9031-6d5c4aa74160",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-11",
-    "declared_revenue": 544378.42,
+    "declared_revenue": 591490.81,
     "filed_at": "2026-11-20"
   },
   {
     "id": "f5396b50-f6aa-5695-901f-2cd3e73cf0e8",
     "sme_id": "5212eaaf-2816-5646-b9c1-65d6b7489d14",
     "period": "2026-12",
-    "declared_revenue": 535052.13,
+    "declared_revenue": 521495.21,
     "filed_at": "2026-12-20"
+  },
+  {
+    "id": "041f6a7e-e28f-5de7-bff6-b56e889310bf",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-01",
+    "declared_revenue": 237906.7,
+    "filed_at": "2025-01-20"
+  },
+  {
+    "id": "7c7949a3-2eb4-53ad-9358-dfae3e1ed4fb",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-02",
+    "declared_revenue": 231517.96,
+    "filed_at": "2025-02-20"
+  },
+  {
+    "id": "73a6791f-6260-5232-be8e-033475c9b1b0",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-03",
+    "declared_revenue": 288152.99,
+    "filed_at": "2025-03-20"
+  },
+  {
+    "id": "b8f4aa7b-79fb-5aef-92ec-48c5ec18b879",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-04",
+    "declared_revenue": 284901.0,
+    "filed_at": "2025-04-20"
+  },
+  {
+    "id": "5c023719-7f95-55ce-8bd0-945f6586a316",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-05",
+    "declared_revenue": 261299.95,
+    "filed_at": "2025-05-20"
+  },
+  {
+    "id": "e79e420e-5785-5d1d-854e-41d4c2fa059c",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-06",
+    "declared_revenue": 307917.12,
+    "filed_at": "2025-06-20"
+  },
+  {
+    "id": "3bff2087-b40d-5dcd-9a49-774f18da4e5c",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-07",
+    "declared_revenue": 308939.77,
+    "filed_at": "2025-07-20"
+  },
+  {
+    "id": "f832a087-3436-5f70-8758-4dbc4acad034",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-08",
+    "declared_revenue": 273268.32,
+    "filed_at": "2025-08-20"
+  },
+  {
+    "id": "ea80c4e0-c228-5a22-b2b4-3a043aa90b73",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-09",
+    "declared_revenue": 326327.06,
+    "filed_at": "2025-09-20"
+  },
+  {
+    "id": "d79ad9f6-89c8-50e8-8a6e-7401424509c2",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-10",
+    "declared_revenue": 276508.32,
+    "filed_at": "2025-10-20"
+  },
+  {
+    "id": "7a9b64d8-1cc4-5b13-bd4e-42806cba1e1e",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-11",
+    "declared_revenue": 280629.19,
+    "filed_at": "2025-11-20"
+  },
+  {
+    "id": "cd1aff31-eb7b-5fca-91e7-d79d0543f241",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2025-12",
+    "declared_revenue": 297742.45,
+    "filed_at": "2025-12-20"
+  },
+  {
+    "id": "422f1ca4-9c05-5cdc-acd8-4a1a66b8395b",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2026-01",
+    "declared_revenue": 244712.13,
+    "filed_at": "2026-01-20"
+  },
+  {
+    "id": "bc2060e8-a8c4-525d-908c-b5bbaedf2456",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2026-02",
+    "declared_revenue": 280537.38,
+    "filed_at": "2026-02-20"
+  },
+  {
+    "id": "d8cbe8bd-f1f3-5c71-aa3d-f22d18ed1b51",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2026-03",
+    "declared_revenue": 232290.52,
+    "filed_at": "2026-03-20"
+  },
+  {
+    "id": "ae1feb34-40d9-5340-b0c5-6693a213d9a0",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2026-04",
+    "declared_revenue": 340533.67,
+    "filed_at": "2026-04-20"
+  },
+  {
+    "id": "3f2cd2e5-e485-5241-9bb7-ee3a23a3762b",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2026-05",
+    "declared_revenue": 292798.94,
+    "filed_at": "2026-05-20"
+  },
+  {
+    "id": "c647d4ef-40d9-543b-89f3-0cdf71bb4ad3",
+    "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
+    "period": "2026-06",
+    "declared_revenue": 231054.76,
+    "filed_at": "2026-06-20"
   },
   {
     "id": "5d18a9c2-b29d-5040-9d9c-69a0579129d6",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-07",
-    "declared_revenue": 269636.21,
+    "declared_revenue": 307001.73,
     "filed_at": "2026-07-20"
   },
   {
     "id": "f8bb2629-5ded-5f05-af50-f8c616cd202a",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-08",
-    "declared_revenue": 344068.17,
+    "declared_revenue": 233432.41,
     "filed_at": "2026-08-20"
   },
   {
     "id": "8804fcf7-f95f-57b9-b7f8-56acf4941115",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-09",
-    "declared_revenue": 306964.91,
+    "declared_revenue": 229536.03,
     "filed_at": "2026-09-20"
   },
   {
     "id": "4bda1133-3724-588c-b751-6d72971cd735",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-10",
-    "declared_revenue": 275394.95,
+    "declared_revenue": 312335.19,
     "filed_at": "2026-10-20"
   },
   {
     "id": "1e9f1c2d-f516-5999-9d38-a9a1aa6e65bd",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-11",
-    "declared_revenue": 726017.39,
+    "declared_revenue": 621756.07,
     "filed_at": "2026-11-20"
   },
   {
     "id": "d5496874-59f7-5438-9878-e3262ecb3f4f",
     "sme_id": "8fa24279-7006-508f-898b-f22f4095c106",
     "period": "2026-12",
-    "declared_revenue": 237032.22,
+    "declared_revenue": 285791.99,
     "filed_at": "2026-12-20"
+  },
+  {
+    "id": "9de214bb-9c78-520c-be06-069f5039bbde",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "period": "2026-07",
+    "declared_revenue": 78573.71,
+    "filed_at": "2026-07-20"
+  },
+  {
+    "id": "c3921d9f-472e-5b7f-8d22-0d0d7560ee3f",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "period": "2026-08",
+    "declared_revenue": 80669.24,
+    "filed_at": "2026-08-20"
+  },
+  {
+    "id": "ef9a9fad-ed51-5d89-adea-af84ea379ed6",
+    "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
+    "period": "2026-09",
+    "declared_revenue": 79696.68,
+    "filed_at": "2026-09-20"
   },
   {
     "id": "879d85a0-4d53-563a-aadf-34c8437c7075",
     "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
     "period": "2026-10",
-    "declared_revenue": 90573.31,
+    "declared_revenue": 89025.89,
     "filed_at": "2026-10-20"
   },
   {
     "id": "abb9831d-29b5-5dfe-a3ad-ce1f91ef4da1",
     "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
     "period": "2026-11",
-    "declared_revenue": 88987.49,
+    "declared_revenue": 76172.81,
     "filed_at": "2026-11-20"
   },
   {
     "id": "c8b736eb-ff99-5ef3-9d79-370a11bace38",
     "sme_id": "9301b3c2-1020-50b4-97a7-fe23137f44a3",
     "period": "2026-12",
-    "declared_revenue": 80125.59,
+    "declared_revenue": 97149.36,
     "filed_at": "2026-12-20"
   }
 ]

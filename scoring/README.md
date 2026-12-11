@@ -1,60 +1,23 @@
-# CredBridge scoring service
+# Scoring service
 
-A standalone Python service for the credit score — the project's
-differentiator, so it stays separate from the Spring Boot backend rather
-than being folded into it.
+FastAPI service with a LightGBM credit-score model, SHAP explanations, a macro adjustment
+layer and a networkx money-flow graph for circular-transaction detection.
 
-## What it does
+It is stateless. The Spring Boot backend reads an SME's records from Postgres and sends them:
 
-1. **Business-level factors** (10 features computed from the SME's own
-   verified records): inflow stability, revenue trend, customer
-   concentration, tax (GST) compliance, share of sources verified, flagged
-   records, utility-use consistency, duplicate-invoice flag, circular-
-   transaction flag, years in operation.
-2. A **LightGBM model**, trained on a large synthetic training set (not the
-   3 demo personas — there's nowhere near enough of those to train on) with
-   a hand-designed scoring formula as ground truth, predicts a **base
-   score**.
-3. **SHAP** explains which factors drove that specific prediction, in plain
-   language — the top 5 contributors, signed and worded for a non-technical
-   reader.
-4. A **macro adjustment** (industry up/down-cycle, capex cycle, policy
-   boost — from `data-gen/output/industry_macro.json`) is added on top,
-   shown separately, for a **net score**.
+- `POST /score` — base score + macro adjustment = net score, with ranked reasons.
+  A business with a circular money flow is excluded: `net_score = -1`, `excluded = true`.
+- `POST /fraud` — the detected cycles, hops and the bank transaction ids involved.
+- `GET /health`
 
-Every score is shown as `base + macro = net`, never just one number.
+Run: `python -m pip install -r requirements.txt && python train.py && python -m uvicorn main:app --port 8000`
 
-## Running it
+The model is trained on synthetic rows (`train.py`, fixed seed) because three demo businesses are far too few to train on.
+Tests: `python -m pytest -q tests`.
 
-```bash
-pip install -r requirements.txt
-python train.py                      # one-time: trains the model
-uvicorn main:app --reload --port 8000
-```
+## Circular-transaction detection (`graph_fraud.py`)
 
-Then:
-- `GET /score/{sme_id}` — one SME's score, factors and macro breakdown
-- `GET /score` — all 3 demo personas at once
-- `GET /docs` — interactive API docs
-
-SME ids come from `data-gen/output/smes.json`.
-
-## On the "real ML" here
-
-The model is genuinely trained, and SHAP's explanations are genuinely
-computed from it — this isn't a lookup table dressed up as ML. What's
-synthetic is the *training data*: since there's no real repayment history
-yet, the ground-truth labels come from a formula encoding the same scoring
-logic the project report describes (stable cash flow, verified sources, no
-fraud flags → higher score), with noise added so the model has to learn the
-shape rather than memorize a formula. Once CredBridge has real SME outcomes,
-retraining on those is a one-line change to `train.py` — the feature
-engineering, the API, and the SHAP explanations don't change.
-
-## Sanity-checked output (current synthetic data)
-
-| SME | Base | Macro | Net | Why |
-| --- | --- | --- | --- | --- |
-| Sunrise Textiles | ~90 | +10 | ~100 | Clean records, textiles in an up-cycle |
-| Apex Traders | ~56 | -4 | ~52 | Circular payment (-13), duplicate invoice (-6), utility mismatch, under-reported GST |
-| New Venture Co | ~81 | +7 | ~88 | Clean but thin-file (fewer sources connected, new business) |
+Builds a directed graph from the SME's bank statement plus counterparty-to-counterparty flows,
+enumerates cycles through the SME with `networkx.simple_cycles`, and keeps those that behave like
+a round trip: closes within 30 days, and 85–105% of the money comes back, for at least ₹1 lakh.
+It never reads the synthetic data's `is_circular_flag` label (a test proves this).

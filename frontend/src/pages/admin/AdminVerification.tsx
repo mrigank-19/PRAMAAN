@@ -1,6 +1,9 @@
-import { useMemo, useState } from "react";
+import RecordList from "../../components/RecordList";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { listSmes, runVerification, summarize, VerificationStatus } from "../../lib/verification";
+import { fetchVerificationGroups } from "../../lib/adminData";
+import type { VerificationStatus } from "../../lib/verification";
+import { useAsync } from "../../lib/useAsync";
 
 const STATUS_COLOR: Record<VerificationStatus, string> = {
   verified: "var(--cb-accent)",
@@ -13,16 +16,7 @@ export default function AdminVerification() {
   const initialStatus = (searchParams.get("status") as VerificationStatus | null) ?? "all";
   const [filter, setFilter] = useState<VerificationStatus | "all">(initialStatus);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-
-  const perSme = useMemo(
-    () =>
-      listSmes().map((sme) => {
-        const results = runVerification(sme.id);
-        const summary = summarize(results);
-        return { sme, results, summary };
-      }),
-    []
-  );
+  const groups = useAsync(fetchVerificationGroups, []);
 
   function toggle(id: string) {
     setExpanded((prev) => {
@@ -37,6 +31,8 @@ export default function AdminVerification() {
     <div>
       <h1>Data Verification</h1>
       <p className="cb-muted">Verification results by business. Click a business to see the individual records.</p>
+      {groups.loading && <p>Running checks...</p>}
+      {groups.error && <div className="cb-error">{groups.error}</div>}
 
       <div style={{ display: "flex", gap: "0.5rem", margin: "1rem 0" }}>
         {(["all", "verified", "flagged", "unconfirmed"] as const).map((s) => (
@@ -56,15 +52,15 @@ export default function AdminVerification() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-        {perSme.map(({ sme, results, summary }) => {
-          const filteredResults = filter === "all" ? results : results.filter((r) => r.status === filter);
-          if (filter !== "all" && filteredResults.length === 0) return null;
-          const isOpen = expanded.has(sme.id);
+        {(groups.data ?? []).map(({ id, businessName, results, summary }) => {
+          const filtered = filter === "all" ? results : results.filter((r) => r.status === filter);
+          if (filter !== "all" && filtered.length === 0) return null;
+          const isOpen = expanded.has(id);
 
           return (
-            <div key={sme.id} className="cb-card">
+            <div key={id} className="cb-card">
               <button
-                onClick={() => toggle(sme.id)}
+                onClick={() => toggle(id)}
                 style={{
                   width: "100%",
                   display: "flex",
@@ -78,7 +74,7 @@ export default function AdminVerification() {
                   padding: 0,
                 }}
               >
-                <strong>{sme.business_name}</strong>
+                <strong>{businessName}</strong>
                 <span className="cb-muted" style={{ fontSize: "0.85rem" }}>
                   {summary.verified} verified · {summary.flagged} flagged · {summary.unconfirmed} unconfirmed
                   {"  "}
@@ -88,21 +84,8 @@ export default function AdminVerification() {
 
               {isOpen && (
                 <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.9rem" }}>
-                  {filteredResults.map((r, i) => (
-                    <div
-                      key={i}
-                      style={{
-                        borderLeft: `3px solid ${STATUS_COLOR[r.status]}`,
-                        paddingLeft: "0.6rem",
-                      }}
-                    >
-                      <div className="cb-muted" style={{ fontSize: "0.8rem" }}>
-                        {r.sourceType} · {r.status}
-                      </div>
-                      <p style={{ margin: "0.2rem 0 0" }}>{r.detail}</p>
-                    </div>
-                  ))}
-                  {filteredResults.length === 0 && (
+                  <RecordList key={filter} results={filtered} compact />
+                  {filtered.length === 0 && (
                     <p className="cb-muted" style={{ margin: 0 }}>
                       No records match this filter for this business.
                     </p>

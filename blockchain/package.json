@@ -1,0 +1,19 @@
+{
+  "name": "credbridge-blockchain",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:testnet": "hardhat run scripts/deploy.js --network testnet",
+    "wallet": "node scripts/wallet.js"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.0",
+    "chai": "^4.4.0",
+    "ethers": "^6.13.0",
+    "hardhat": "^2.22.0",
+    "solc": "^0.8.26"
+  }
+}

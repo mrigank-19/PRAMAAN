@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import AppShell from "../components/AppShell";
-import { getDemoSmeId } from "../lib/demoSme";
-import { connectSource, getEffectiveDataSources } from "../lib/connectData";
-import { listSmes } from "../lib/verification";
+import { connectSource, fetchDataSources } from "../lib/dataSources";
+import { errorMessage, useAsync } from "../lib/useAsync";
 
 const SOURCE_LABELS: Record<string, string> = {
   bank: "Bank statements",
@@ -22,35 +21,47 @@ const STATUS_LABELS: Record<string, string> = {
 
 export default function ConnectData() {
   const navigate = useNavigate();
-  const smeId = getDemoSmeId();
-  const sme = listSmes().find((s) => s.id === smeId);
-  const [sources, setSources] = useState(() => getEffectiveDataSources(smeId));
+  const loaded = useAsync(fetchDataSources, []);
+  const [sources, setSources] = useState<typeof loaded.data>(null);
   const [connectingType, setConnectingType] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
-  function handleConnect(sourceType: string) {
+  const list = sources ?? loaded.data ?? [];
+
+  async function handleConnect(sourceType: string) {
     setConnectingType(sourceType);
-    setTimeout(() => {
-      connectSource(smeId, sourceType);
-      setSources(getEffectiveDataSources(smeId));
+    setError("");
+    try {
+      setSources(await connectSource(sourceType));
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
       setConnectingType(null);
-    }, 500);
+    }
   }
 
-  const connectedCount = sources.filter((s) => s.status === "connected").length;
+  const connectedCount = list.filter((s) => s.status === "connected").length;
 
   return (
     <AppShell>
       <h1>Connect Data</h1>
       <p style={{ color: "var(--cb-text-dim)" }}>
-        Viewing demo data for <strong>{sme?.business_name}</strong>. All data is synthetic.
+        Records come from a synthetic connector in this build; a real Account Aggregator or GST
+        connector replaces it later.
       </p>
-      <p style={{ color: "var(--cb-text-dim)" }}>{connectedCount} of {sources.length} sources connected.</p>
+      {loaded.loading && <p>Loading...</p>}
+      {(loaded.error || error) && <div className="cb-error">{loaded.error ?? error}</div>}
+      {!loaded.loading && (
+        <p style={{ color: "var(--cb-text-dim)" }}>
+          {connectedCount} of {list.length} sources connected.
+        </p>
+      )}
 
       <div className="cb-grid-2" style={{ marginTop: 20 }}>
-        {sources.map((s) => (
-          <div key={s.source_type} className="cb-card">
+        {list.map((s) => (
+          <div key={s.sourceType} className="cb-card">
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <strong>{SOURCE_LABELS[s.source_type] ?? s.source_type}</strong>
+              <strong>{SOURCE_LABELS[s.sourceType] ?? s.sourceType}</strong>
               <span
                 style={{
                   color:
@@ -62,14 +73,14 @@ export default function ConnectData() {
                   fontSize: "0.85rem",
                 }}
               >
-                {connectingType === s.source_type ? "Connecting..." : STATUS_LABELS[s.status]}
+                {connectingType === s.sourceType ? "Connecting..." : STATUS_LABELS[s.status]}
               </span>
             </div>
             {s.status !== "connected" && (
               <button
                 className="cb-btn"
                 style={{ marginTop: 12 }}
-                onClick={() => handleConnect(s.source_type)}
+                onClick={() => handleConnect(s.sourceType)}
                 disabled={connectingType !== null}
               >
                 Connect

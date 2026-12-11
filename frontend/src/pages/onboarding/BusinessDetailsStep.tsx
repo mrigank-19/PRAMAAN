@@ -1,25 +1,39 @@
 import { FormEvent, useState } from "react";
 import { BusinessDetails, saveBusinessDetails } from "../../lib/business";
 import { INDUSTRIES } from "../../lib/industries";
+import { errorMessage } from "../../lib/useAsync";
 
-export default function BusinessDetailsStep({ onNext }: { onNext: () => void }) {
-  const [businessName, setBusinessName] = useState("");
-  const [industry, setIndustry] = useState<string>(INDUSTRIES[0]);
-  const [gstin, setGstin] = useState("");
-  const [address, setAddress] = useState("");
-  const [yearsInOperation, setYearsInOperation] = useState("");
+export default function BusinessDetailsStep({
+  initial,
+  onNext,
+}: {
+  initial: BusinessDetails | null;
+  onNext: () => void;
+}) {
+  const [businessName, setBusinessName] = useState(initial?.businessName ?? "");
+  const [industry, setIndustry] = useState<string>(initial?.industry ?? INDUSTRIES[0]);
+  const [gstin, setGstin] = useState(initial?.gstin ?? "");
+  const [address, setAddress] = useState(initial?.address ?? "");
+  const [yearsInOperation, setYearsInOperation] = useState(initial ? String(initial.yearsInOperation) : "");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (!businessName || !gstin || !address || !yearsInOperation) {
+    if (!businessName || !gstin || !address || yearsInOperation === "") {
       setError("All fields are required.");
       return;
     }
-    const details: BusinessDetails = { businessName, industry, gstin, address, yearsInOperation };
-    saveBusinessDetails(details);
-    onNext();
+    setSaving(true);
+    try {
+      await saveBusinessDetails({ businessName, industry, gstin, address, yearsInOperation: Number(yearsInOperation) });
+      onNext();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -71,8 +85,8 @@ export default function BusinessDetailsStep({ onNext }: { onNext: () => void }) 
           onChange={(e) => setYearsInOperation(e.target.value)}
         />
       </div>
-      <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }}>
-        Continue
+      <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }} disabled={saving}>
+        {saving ? "Saving..." : "Continue"}
       </button>
     </form>
   );

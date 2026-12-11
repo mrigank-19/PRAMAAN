@@ -1,18 +1,23 @@
-// Mock auth for Stage 1. No backend yet — everything lives in localStorage.
-// This gets replaced by real Spring Boot + JWT auth in a later stage.
+import { api, clearToken, getToken, setToken } from "./api";
 
-export interface StoredUser {
+export interface SessionUser {
   id: string;
   fullName: string;
   email: string;
   mobile: string;
-  password: string; // plaintext mock only — never do this against a real backend
+  role: "SME_OWNER" | "ADMIN";
+  smeId: string | null;
+}
+
+interface Session {
+  token: string;
+  user: SessionUser;
 }
 
 const USER_KEY = "cb_user";
-const SESSION_KEY = "cb_session";
 const INTRO_KEY = "cb_intro_completed";
 
+// UI preference only, not account state.
 export function hasCompletedIntro(): boolean {
   return localStorage.getItem(INTRO_KEY) === "true";
 }
@@ -21,66 +26,62 @@ export function markIntroCompleted(): void {
   localStorage.setItem(INTRO_KEY, "true");
 }
 
-export function getStoredUser(): StoredUser | null {
+export function getStoredUser(): SessionUser | null {
   const raw = localStorage.getItem(USER_KEY);
-  return raw ? (JSON.parse(raw) as StoredUser) : null;
+  return raw ? (JSON.parse(raw) as SessionUser) : null;
 }
 
-export function signUp(input: {
+function startSession(session: Session): SessionUser {
+  setToken("sme", session.token);
+  localStorage.setItem(USER_KEY, JSON.stringify(session.user));
+  return session.user;
+}
+
+export async function signUp(input: {
   fullName: string;
   email: string;
   mobile: string;
   password: string;
-}): StoredUser {
-  const user: StoredUser = {
-    id: crypto.randomUUID(),
-    ...input,
-  };
+}): Promise<SessionUser> {
+  return startSession(await api<Session>("/api/auth/signup", { method: "POST", body: input }));
+}
+
+export async function login(email: string, password: string): Promise<SessionUser> {
+  const session = await api<Session>("/api/auth/login", { method: "POST", body: { email, password } });
+  if (session.user.role !== "SME_OWNER") {
+    throw new Error("This is an admin account. Use the admin login at /admin/login.");
+  }
+  return startSession(session);
+}
+
+export function isAuthenticated(): boolean {
+  return getToken("sme") !== null;
+}
+
+export function logout(): void {
+  clearToken("sme");
+  localStorage.removeItem(USER_KEY);
+}
+
+export async function fetchMe(): Promise<SessionUser> {
+  return api<SessionUser>("/api/me");
+}
+
+export async function updateProfile(input: { fullName: string; email: string; mobile: string }): Promise<SessionUser> {
+  const user = await api<SessionUser>("/api/me", { method: "PUT", body: input });
   localStorage.setItem(USER_KEY, JSON.stringify(user));
   return user;
 }
 
-// Mock OTP: always "sends" successfully, accepts any 6-digit code.
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await api("/api/me/password", { method: "POST", body: { currentPassword, newPassword } });
+}
+
+// Mock OTP: the demo build has no SMS provider, so any 6-digit code passes.
 export function sendOtp(_mobileOrEmail: string): { sent: true } {
   return { sent: true };
 }
 
 export function verifyOtp(code: string): boolean {
   return /^\d{6}$/.test(code);
-}
-
-export function login(email: string, password: string): StoredUser | null {
-  const user = getStoredUser();
-  if (user && user.email === email && user.password === password) {
-    localStorage.setItem(SESSION_KEY, "true");
-    return user;
-  }
-  return null;
-}
-
-export function updateUser(updates: Partial<Pick<StoredUser, "fullName" | "email" | "mobile">>): StoredUser | null {
-  const user = getStoredUser();
-  if (!user) return null;
-  const updated = { ...user, ...updates };
-  localStorage.setItem(USER_KEY, JSON.stringify(updated));
-  return updated;
-}
-
-export function changePassword(currentPassword: string, newPassword: string): boolean {
-  const user = getStoredUser();
-  if (!user || user.password !== currentPassword) return false;
-  localStorage.setItem(USER_KEY, JSON.stringify({ ...user, password: newPassword }));
-  return true;
-}
-
-export function startSession(): void {
-  localStorage.setItem(SESSION_KEY, "true");
-}
-
-export function isAuthenticated(): boolean {
-  return localStorage.getItem(SESSION_KEY) === "true";
-}
-
-export function logout(): void {
-  localStorage.removeItem(SESSION_KEY);
 }

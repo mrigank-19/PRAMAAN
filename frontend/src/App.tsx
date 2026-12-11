@@ -11,6 +11,7 @@ import Dashboard from "./pages/Dashboard";
 import SharingAccess from "./pages/SharingAccess";
 import BusinessProfile from "./pages/BusinessProfile";
 import AccountSettings from "./pages/AccountSettings";
+import VerifyPassport from "./pages/VerifyPassport";
 import RequireAuth from "./components/RequireAuth";
 import AdminLogin from "./pages/admin/AdminLogin";
 import AdminShell from "./components/AdminShell";
@@ -27,6 +28,8 @@ export default function App() {
       <Route path="/intro" element={<Intro />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/verify" element={<VerifyPassport />} />
+      <Route path="/verify/:id" element={<VerifyPassport />} />
 
       <Route
         path="/onboarding"

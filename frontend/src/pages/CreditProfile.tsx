@@ -1,46 +1,18 @@
-import { useEffect, useState } from "react";
 import AppShell from "../components/AppShell";
-import { getDemoSmeId } from "../lib/demoSme";
-import { listSmes } from "../lib/verification";
-import { fetchScore, ScoreResult, ScoringServiceError } from "../lib/scoring";
-
-type LoadState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; result: ScoreResult };
+import { fetchScore } from "../lib/scoring";
+import { useAsync } from "../lib/useAsync";
 
 export default function CreditProfile() {
-  const smeId = getDemoSmeId();
-  const sme = listSmes().find((s) => s.id === smeId);
-  const [state, setState] = useState<LoadState>({ status: "loading" });
-
-  useEffect(() => {
-    let cancelled = false;
-    setState({ status: "loading" });
-    fetchScore(smeId)
-      .then((result) => {
-        if (!cancelled) setState({ status: "ready", result });
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setState({
-            status: "error",
-            message: err instanceof ScoringServiceError ? err.message : "Something went wrong fetching the score.",
-          });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [smeId]);
+  const score = useAsync(fetchScore, []);
+  const state = score.loading
+    ? ({ status: "loading" } as const)
+    : score.error || !score.data
+    ? ({ status: "error", message: score.error ?? "Couldn't load the score." } as const)
+    : ({ status: "ready", result: score.data } as const);
 
   return (
     <AppShell>
       <h1>Credit Profile</h1>
-      <p style={{ color: "var(--cb-text-dim)" }}>
-        Viewing demo data for <strong>{sme?.business_name}</strong>.
-      </p>
-
       {state.status === "loading" && <p>Loading score...</p>}
 
       {state.status === "error" && (

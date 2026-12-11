@@ -1,120 +1,47 @@
-// Mock business-profile storage for Stage 2 (onboarding). No backend yet —
-// this gets replaced by real Spring Boot APIs writing to the `smes` table
-// (see database/schema.sql) in a later stage.
+import { api } from "./api";
 
 export interface BusinessDetails {
   businessName: string;
   industry: string;
   gstin: string;
   address: string;
-  yearsInOperation: string;
+  yearsInOperation: number;
 }
 
 export interface IdentityCheck {
   ownerPan: string;
-  ownerAadhaarMasked: string; // only last 4 digits kept, rest shown as X
+  ownerAadhaarMasked: string;
   verified: boolean;
-  verifiedAt: string | null;
+  verifiedAt: string;
 }
 
-export interface FirstDataSource {
-  sourceType: "bank" | "gst" | "invoices";
-  connected: boolean;
-  connectedAt: string | null;
-}
-
-export interface Consent {
-  given: boolean;
-  givenAt: string | null;
+export interface Progress {
+  completed: number;
+  total: number;
+  isComplete: boolean;
 }
 
 export interface BusinessProfile {
   details: BusinessDetails | null;
   identity: IdentityCheck | null;
-  firstDataSource: FirstDataSource | null;
-  consent: Consent | null;
+  consentGiven: boolean;
+  anySourceConnected: boolean;
+  onboardingStep: number;
+  onboardingComplete: boolean;
+  progress: Progress;
 }
 
-const BUSINESS_KEY = "cb_business";
-const STEP_KEY = "cb_onboarding_step";
+export const fetchBusiness = () => api<BusinessProfile>("/api/business");
 
-const EMPTY_PROFILE: BusinessProfile = {
-  details: null,
-  identity: null,
-  firstDataSource: null,
-  consent: null,
-};
+export const saveBusinessDetails = (details: BusinessDetails) =>
+  api<BusinessProfile>("/api/business/details", { method: "PUT", body: details });
 
-export function getBusinessProfile(): BusinessProfile {
-  const raw = localStorage.getItem(BUSINESS_KEY);
-  return raw ? (JSON.parse(raw) as BusinessProfile) : EMPTY_PROFILE;
-}
+export const runIdentityCheck = (ownerPan: string, aadhaar: string) =>
+  api<BusinessProfile>("/api/business/identity", { method: "POST", body: { ownerPan, aadhaar } });
 
-// Called on a fresh signup so a new account never inherits onboarding
-// progress left over from a previous account tested in the same browser.
-export function resetBusinessProfile(): void {
-  localStorage.removeItem(BUSINESS_KEY);
-  localStorage.removeItem(STEP_KEY);
-}
+export const giveConsent = () => api<BusinessProfile>("/api/business/consent", { method: "POST" });
 
-function saveProfile(profile: BusinessProfile): void {
-  localStorage.setItem(BUSINESS_KEY, JSON.stringify(profile));
-}
+export const setOnboardingStep = (step: number) =>
+  api<BusinessProfile>("/api/business/onboarding-step", { method: "PUT", body: { step } });
 
-export function saveBusinessDetails(details: BusinessDetails): void {
-  const profile = getBusinessProfile();
-  saveProfile({ ...profile, details });
-}
-
-export function maskAadhaar(aadhaar: string): string {
-  const digits = aadhaar.replace(/\D/g, "");
-  const last4 = digits.slice(-4);
-  return `XXXX-XXXX-${last4.padStart(4, "X")}`;
-}
-
-// Simulated DigiLocker identity check. Always "succeeds" if both fields are
-// filled with plausible-looking values — this is not a real PAN/Aadhaar check.
-export function runIdentityCheck(ownerPan: string, aadhaar: string): IdentityCheck {
-  const identity: IdentityCheck = {
-    ownerPan: ownerPan.toUpperCase(),
-    ownerAadhaarMasked: maskAadhaar(aadhaar),
-    verified: true,
-    verifiedAt: new Date().toISOString(),
-  };
-  const profile = getBusinessProfile();
-  saveProfile({ ...profile, identity });
-  return identity;
-}
-
-// Simulated data-source connection (no real Account Aggregator / bank call).
-export function connectFirstDataSource(sourceType: FirstDataSource["sourceType"]): FirstDataSource {
-  const source: FirstDataSource = {
-    sourceType,
-    connected: true,
-    connectedAt: new Date().toISOString(),
-  };
-  const profile = getBusinessProfile();
-  saveProfile({ ...profile, firstDataSource: source });
-  return source;
-}
-
-export function giveConsent(): Consent {
-  const consent: Consent = { given: true, givenAt: new Date().toISOString() };
-  const profile = getBusinessProfile();
-  saveProfile({ ...profile, consent });
-  return consent;
-}
-
-export function isOnboardingComplete(): boolean {
-  const p = getBusinessProfile();
-  return Boolean(p.details && p.identity?.verified && p.firstDataSource?.connected && p.consent?.given);
-}
-
-export function getOnboardingStep(): number {
-  const raw = localStorage.getItem(STEP_KEY);
-  return raw ? Number(raw) : 0;
-}
-
-export function setOnboardingStep(step: number): void {
-  localStorage.setItem(STEP_KEY, String(step));
-}
+export const fetchProgress = () => api<Progress>("/api/progress");

@@ -66,8 +66,12 @@ PERSONAS = [
         "registration_date": "2019-04-12",
         "years_in_operation": 7,
         "onboarding_step": 4,
-        "n_months": 6,
-        "monthly_revenue": 550000,
+        "n_months": 24,
+        "monthly_revenue": 550000,   # level of the most recent month
+        "growth": 0.008,             # steady ~0.8% a month
+        "seasonal": {10: 1.18, 11: 1.22, 3: 1.10},   # festive and year-end peaks (textiles)
+        "invoices_per_month": (22, 34),
+        "n_buyers": 14,
     },
     {
         "key": "apex_traders",
@@ -79,8 +83,12 @@ PERSONAS = [
         "registration_date": "2021-08-01",
         "years_in_operation": 5,
         "onboarding_step": 4,
-        "n_months": 6,
+        "n_months": 24,
         "monthly_revenue": 550000,
+        "growth": 0.0,
+        "seasonal": {},
+        "invoices_per_month": (18, 30),
+        "n_buyers": 12,
     },
     {
         "key": "new_venture_co",
@@ -89,11 +97,15 @@ PERSONAS = [
         "persona_type": "thin_file",
         "gstin": "29KLMNO9012P1Z8",
         "owner_pan": "KLMNO9012P",
-        "registration_date": "2025-11-10",
+        "registration_date": "2026-01-15",
         "years_in_operation": 1,
         "onboarding_step": 2,
-        "n_months": 3,
+        "n_months": 6,
         "monthly_revenue": 90000,
+        "growth": 0.04,              # young business, growing fast
+        "seasonal": {},
+        "invoices_per_month": (6, 10),
+        "n_buyers": 6,
     },
 ]
 
@@ -153,6 +165,9 @@ def gen_data_sources():
 # cross-checks mean something.
 # ---------------------------------------------------------------------------
 
+ENTITY_FLOWS: list = []
+
+
 def gen_financials():
     """Returns (bank_transactions, gst_filings, invoices, shipping_records,
     utility_bills) for all personas, internally consistent per persona."""
@@ -168,12 +183,14 @@ def gen_financials():
         fraud_month_idx = len(months) - 2 if fraud and len(months) > 1 else None
 
         for m_idx, m in enumerate(months):
-            true_revenue = round(p["monthly_revenue"] * random.uniform(0.85, 1.15), 2)
-            n_invoices = random.randint(2, 4)
+            level = p["monthly_revenue"] * (1 + p["growth"]) ** (m_idx - (p["n_months"] - 1))
+            level *= p["seasonal"].get(m.month, 1.0)
+            true_revenue = round(level * random.uniform(0.9, 1.1), 2)
+            n_invoices = random.randint(*p["invoices_per_month"])
             # split true_revenue across invoices
-            splits = sorted(random.sample(range(5, 95), n_invoices - 1))
-            bounds = [0] + splits + [100]
-            shares = [(bounds[i + 1] - bounds[i]) / 100 for i in range(n_invoices)]
+            splits = sorted(random.sample(range(1, 1000), n_invoices - 1))
+            bounds = [0] + splits + [1000]
+            shares = [(bounds[i + 1] - bounds[i]) / 1000 for i in range(n_invoices)]
             month_invoice_amounts = [round(true_revenue * s, 2) for s in shares]
 
             month_real_credit_total = 0.0  # what actually lands in the bank this month
@@ -182,14 +199,14 @@ def gen_financials():
             for j, amount in enumerate(month_invoice_amounts):
                 inv_id = stable_id("invoice", p["key"], str(m), str(j))
                 inv_date = m + timedelta(days=random.randint(1, 20))
-                invoice_number = f"INV-{p['key'][:3].upper()}-{1000 + m_idx * 10 + j}"
+                invoice_number = f"INV-{p['key'][:3].upper()}-{10000 + m_idx * 100 + j}"
                 is_dup = False
 
                 invoices.append({
                     "id": inv_id,
                     "sme_id": sme_id,
                     "invoice_number": invoice_number,
-                    "buyer": f"Buyer-{random.randint(100, 199)}",
+                    "buyer": f"Buyer-{random.randint(100, 100 + p['n_buyers'] - 1)}",
                     "amount": amount,
                     "invoice_date": str(inv_date),
                     "is_duplicate_flag": is_dup,
@@ -221,7 +238,7 @@ def gen_financials():
                 # 1. A large fake invoice: no matching bank credit, no shipment.
                 fake_amount = 800000.0
                 fake_id = stable_id("invoice", p["key"], "fake")
-                fake_number = f"INV-{p['key'][:3].upper()}-{1000 + m_idx * 10 + 9}"
+                fake_number = f"INV-{p['key'][:3].upper()}-{10000 + m_idx * 100 + 99}"
                 fake_date = m + timedelta(days=10)
                 invoices.append({
                     "id": fake_id,
@@ -270,15 +287,20 @@ def gen_financials():
                     "carrier": "Local transporter",
                 })
 
-                # 3. Circular round-trip: money sent out, then an unrelated
-                # "payment" of the same size comes back from the same
-                # counterparty days later — a single-account round-trip
-                # pattern a bank-statement-level graph check can catch.
+                # 3. Circular ring: money leaves to a shell, hops through a
+                # second entity, and comes back ~2.5% lighter. The SME's own
+                # statement only shows the first and last leg, with two
+                # *different* counterparties — the middle hop is only visible
+                # in counterparty network data (entity_flows.json). Catching
+                # this needs a graph, not a same-name round-trip match.
                 loop_amount = 800000.0
+                out_date = m + timedelta(days=22)
+                hop_date = m + timedelta(days=24)
+                back_date = m + timedelta(days=26)
                 bank_txns.append({
                     "id": stable_id("txn", p["key"], "circular_out"),
                     "sme_id": sme_id,
-                    "txn_date": str(m + timedelta(days=22)),
+                    "txn_date": str(out_date),
                     "description": "Transfer to Shell Trading Co",
                     "amount": loop_amount,
                     "direction": "debit",
@@ -288,28 +310,80 @@ def gen_financials():
                 bank_txns.append({
                     "id": stable_id("txn", p["key"], "circular_in"),
                     "sme_id": sme_id,
-                    "txn_date": str(m + timedelta(days=25)),
-                    "description": "Received from Shell Trading Co",
-                    "amount": loop_amount,
+                    "txn_date": str(back_date),
+                    "description": "Received from Delta Exports",
+                    "amount": round(loop_amount * 0.975, 2),
                     "direction": "credit",
-                    "counterparty": "Shell Trading Co",
+                    "counterparty": "Delta Exports",
                     "is_circular_flag": True,
+                })
+                ENTITY_FLOWS.append({
+                    "id": stable_id("flow", p["key"], "ring_hop"),
+                    "from_entity": "Shell Trading Co",
+                    "to_entity": "Delta Exports",
+                    "amount": round(loop_amount * 0.988, 2),
+                    "flow_date": str(hop_date),
+                    "source": "gst_einvoice_network",
                 })
 
             # --- Routine, non-revenue bank activity (doesn't affect checks) ---
-            for label, amt_range in [
-                ("Salaries", (20000, 60000)),
-                ("Rent", (10000, 25000)),
-                ("EMI payment", (8000, 22000)),
-            ]:
+            scale_f = max(0.25, min(1.0, p["monthly_revenue"] / 550000))
+            routine = [
+                ("Salaries", (20000, 60000), 3),
+                ("Rent", (10000, 25000), 1),
+                ("EMI payment", (8000, 22000), 1),
+            ]
+            for label, amt_range, times in routine:
+              for k in range(times):
                 bank_txns.append({
-                    "id": stable_id("txn", p["key"], str(m), "debit", label),
+                    "id": stable_id("txn", p["key"], str(m), "debit", label, str(k)),
                     "sme_id": sme_id,
                     "txn_date": str(m + timedelta(days=random.randint(1, 27))),
                     "description": label,
-                    "amount": round(random.uniform(*amt_range), 2),
+                    "amount": round(random.uniform(*amt_range) * scale_f, 2),
                     "direction": "debit",
                     "counterparty": label,
+                    "is_circular_flag": False,
+                })
+            # Supplier and expense payments. One-way only (money goes out, nothing comes back),
+            # so they never form a loop.
+            for k in range(random.randint(6, 12) if p["monthly_revenue"] > 200000 else random.randint(2, 4)):
+                supplier = f"Supplier-{random.randint(1, 9)}"
+                bank_txns.append({
+                    "id": stable_id("txn", p["key"], str(m), "supplier", str(k)),
+                    "sme_id": sme_id,
+                    "txn_date": str(m + timedelta(days=random.randint(1, 27))),
+                    "description": f"Payment to {supplier}",
+                    "amount": round(random.uniform(15000, 60000) * scale_f, 2),
+                    "direction": "debit",
+                    "counterparty": supplier,
+                    "is_circular_flag": False,
+                })
+
+            # --- Legitimate two-way trade (false-positive guard) ---
+            # A genuine business buys yarn from a supplier and occasionally
+            # gets a small credit note back from the same party. Same
+            # counterparty both ways, but amounts and timing don't look like
+            # a round trip, so the graph check must not flag it.
+            if p["persona_type"] == "genuine" and m_idx == 2:
+                bank_txns.append({
+                    "id": stable_id("txn", p["key"], "supplier_purchase"),
+                    "sme_id": sme_id,
+                    "txn_date": str(m + timedelta(days=5)),
+                    "description": "Yarn purchase - Kothari Yarns",
+                    "amount": 150000.0,
+                    "direction": "debit",
+                    "counterparty": "Kothari Yarns",
+                    "is_circular_flag": False,
+                })
+                bank_txns.append({
+                    "id": stable_id("txn", p["key"], "supplier_credit_note"),
+                    "sme_id": sme_id,
+                    "txn_date": str(m + timedelta(days=21)),
+                    "description": "Credit note - Kothari Yarns",
+                    "amount": 12000.0,
+                    "direction": "credit",
+                    "counterparty": "Kothari Yarns",
                     "is_circular_flag": False,
                 })
 
@@ -345,6 +419,30 @@ def gen_financials():
             })
 
     return bank_txns, gst_filings, invoices, shipping, utility
+
+
+def gen_entity_flows():
+    """Counterparty-to-counterparty flows (as would be seen via the GST
+    e-invoice / Account Aggregator network). Mostly ordinary trade between
+    buyers and suppliers, plus the one ring hop appended by gen_financials."""
+    benign = [
+        ("Buyer-128", "Mehta Dyers", 90000.0, "2026-03-20"),
+        ("Buyer-111", "Gujarat Packaging", 140000.0, "2026-04-02"),
+        ("Kothari Yarns", "Rajkot Cotton Mills", 210000.0, "2026-05-11"),
+        ("Delta Exports", "Orbit Logistics", 55000.0, "2026-06-01"),
+    ]
+    rows = [
+        {
+            "id": stable_id("flow", a, b, d),
+            "from_entity": a,
+            "to_entity": b,
+            "amount": amt,
+            "flow_date": d,
+            "source": "gst_einvoice_network",
+        }
+        for a, b, amt, d in benign
+    ]
+    return rows + ENTITY_FLOWS
 
 
 def gen_itr_summaries():
@@ -427,6 +525,7 @@ def main():
     write_json("shipping_records", shipping)
     write_json("itr_summaries", gen_itr_summaries())
     write_json("utility_bills", utility)
+    write_json("entity_flows", gen_entity_flows())
     write_json("lenders", gen_lenders())
     write_json("industry_macro", gen_industry_macro())
     print("Done.")

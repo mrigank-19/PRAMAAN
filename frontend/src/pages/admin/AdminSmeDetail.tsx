@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
+import RecordList from "../../components/RecordList";
 import { Link, useParams } from "react-router-dom";
-import { listSmes, runVerification, summarize, VerificationResult } from "../../lib/verification";
-import { getEffectiveDataSources } from "../../lib/connectData";
-import { getStoredPassport } from "../../lib/passport";
-import { getSharedLenderIds } from "../../lib/sharing";
-import { fetchScore, ScoreResult, ScoringServiceError } from "../../lib/scoring";
+import { fetchSmeDetail } from "../../lib/adminData";
+import type { VerificationResult } from "../../lib/verification";
+import { useAsync } from "../../lib/useAsync";
 
 const STATUS_COLOR: Record<VerificationResult["status"], string> = {
   verified: "var(--cb-accent)",
@@ -14,44 +12,32 @@ const STATUS_COLOR: Record<VerificationResult["status"], string> = {
 
 export default function AdminSmeDetail() {
   const { id } = useParams<{ id: string }>();
-  const sme = listSmes().find((s) => s.id === id);
+  const detail = useAsync(() => fetchSmeDetail(id ?? ""), [id]);
+  const sme = detail.data;
 
-  const [score, setScore] = useState<ScoreResult | null>(null);
-  const [scoreError, setScoreError] = useState("");
-  const [loadingScore, setLoadingScore] = useState(true);
-
-  useEffect(() => {
-    if (!id) return;
-    setLoadingScore(true);
-    fetchScore(id)
-      .then(setScore)
-      .catch((e) => setScoreError(e instanceof ScoringServiceError ? e.message : "Failed to load score."))
-      .finally(() => setLoadingScore(false));
-  }, [id]);
-
-  if (!sme || !id) {
+  if (detail.loading) return <p>Loading...</p>;
+  if (detail.error || !sme) {
     return (
       <div>
-        <p>SME not found.</p>
+        <div className="cb-error">{detail.error ?? "SME not found."}</div>
         <Link to="/admin/smes">Back to SME Management</Link>
       </div>
     );
   }
 
-  const sources = getEffectiveDataSources(id);
-  const results = runVerification(id);
-  const summary = summarize(results);
-  const passport = getStoredPassport(id);
-  const sharedCount = getSharedLenderIds(id).size;
+  const score = sme.score;
+  const scoreError = sme.scoreError;
+  const results = sme.verification;
+  const sources = sme.dataSources;
 
   return (
     <div>
       <Link to="/admin/smes" className="cb-muted">
         ← Back to SME Management
       </Link>
-      <h1 style={{ marginTop: "0.5rem" }}>{sme.business_name}</h1>
+      <h1 style={{ marginTop: "0.5rem" }}>{sme.businessName}</h1>
       <p className="cb-muted">
-        {sme.industry} · {sme.persona_type}
+        {sme.industry ?? "industry not set"}{sme.personaType ? ` · ${sme.personaType}` : ""}
       </p>
 
       <div
@@ -67,33 +53,27 @@ export default function AdminSmeDetail() {
             Credit score
           </div>
           <div style={{ fontSize: "1.6rem", fontWeight: 700 }}>
-            {loadingScore
-              ? "Loading…"
-              : scoreError
-              ? "—"
-              : score?.excluded
-              ? "Excluded"
-              : score?.net_score}
+            {scoreError ? "—" : score?.excluded ? "Excluded" : score?.net_score}
           </div>
         </div>
         <div className="cb-card">
           <div className="cb-muted" style={{ fontSize: "0.85rem" }}>
             Passport
           </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 700 }}>{passport ? "Generated" : "Pending"}</div>
+          <div style={{ fontSize: "1.3rem", fontWeight: 700 }}>{sme.passportGenerated ? "Generated" : "Pending"}</div>
         </div>
         <div className="cb-card">
           <div className="cb-muted" style={{ fontSize: "0.85rem" }}>
             Shared with
           </div>
-          <div style={{ fontSize: "1.3rem", fontWeight: 700 }}>{sharedCount} lender(s)</div>
+          <div style={{ fontSize: "1.3rem", fontWeight: 700 }}>{sme.sharedWithCount} lender(s)</div>
         </div>
         <div className="cb-card">
           <div className="cb-muted" style={{ fontSize: "0.85rem" }}>
             Verification
           </div>
           <div style={{ fontSize: "1.3rem", fontWeight: 700 }}>
-            {summary.verified} verified / {summary.flagged} flagged
+            {sme.verified} verified / {sme.flagged} flagged
           </div>
         </div>
       </div>
@@ -118,11 +98,11 @@ export default function AdminSmeDetail() {
           </thead>
           <tbody>
             {sources.map((s) => (
-              <tr key={s.id}>
-                <td style={{ padding: "0.5rem", textTransform: "capitalize" }}>{s.source_type}</td>
+              <tr key={s.sourceType}>
+                <td style={{ padding: "0.5rem", textTransform: "capitalize" }}>{s.sourceType}</td>
                 <td style={{ padding: "0.5rem", textTransform: "capitalize" }}>{s.status.replace("_", " ")}</td>
                 <td style={{ padding: "0.5rem" }}>
-                  {s.connected_at ? new Date(s.connected_at).toLocaleDateString() : "—"}
+                  {s.connectedAt ? new Date(s.connectedAt).toLocaleDateString() : "—"}
                 </td>
               </tr>
             ))}
@@ -131,16 +111,7 @@ export default function AdminSmeDetail() {
       </div>
 
       <h2>Verification records</h2>
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.6rem" }}>
-        {results.map((r, i) => (
-          <div key={i} className="cb-card" style={{ borderLeft: `4px solid ${STATUS_COLOR[r.status]}` }}>
-            <div className="cb-muted" style={{ fontSize: "0.8rem" }}>
-              {r.sourceType} · {r.status}
-            </div>
-            <p style={{ margin: "0.3rem 0 0" }}>{r.detail}</p>
-          </div>
-        ))}
-      </div>
+      <RecordList results={results} />
     </div>
   );
 }

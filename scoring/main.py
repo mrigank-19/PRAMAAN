@@ -9,9 +9,12 @@ macro-economic adjustment layer on top. Run it with:
     python train.py      # one-time: trains the model on synthetic data
     uvicorn main:app --reload --port 8000
 
-Then see http://localhost:8000/docs for the interactive API, or:
-    GET /score/{sme_id}
-    GET /score            (all 3 demo personas at once)
+The service is stateless: the Spring Boot backend reads an SME's records from
+Postgres and POSTs them here, so the frontend never calls this directly.
+
+    POST /score   body: ScoreRequest  -> ScoreResponse
+    POST /fraud   body: ScoreRequest  -> FraudReport (money-flow graph cycles)
+    GET  /health
 """
 import joblib
 import numpy as np
@@ -20,7 +23,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from features import FEATURE_LABELS, FEATURE_NAMES, FIXTURES, compute_features, get_macro
+from features import FEATURE_LABELS, FEATURE_NAMES, Records, compute_features, get_macro
+from typing import Any
 
 MODEL_PATH = "model/lgbm_model.joblib"
 
@@ -28,6 +32,24 @@ app = FastAPI(title="CredBridge Scoring Service", version="0.1.0")
 
 # The frontend dev server runs on a different port; this is a demo build so
 # CORS is left open rather than configured per-origin.
+class ScoreRequest(BaseModel):
+    sme: dict[str, Any]
+    bank_transactions: list[dict[str, Any]] = []
+    gst_filings: list[dict[str, Any]] = []
+    invoices: list[dict[str, Any]] = []
+    shipping_records: list[dict[str, Any]] = []
+    utility_bills: list[dict[str, Any]] = []
+    data_sources: list[dict[str, Any]] = []
+    entity_flows: list[dict[str, Any]] = []
+
+    def to_records(self) -> Records:
+        return Records(
+            sme=self.sme, bank_txns=self.bank_transactions, gst_filings=self.gst_filings,
+            invoices=self.invoices, shipping=self.shipping_records, utility=self.utility_bills,
+            data_sources=self.data_sources, entity_flows=self.entity_flows,
+        )
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -124,12 +146,10 @@ def _factor_detail(name: str, value: float, contribution: float) -> str:
     return f"{FEATURE_LABELS[name]} ({value:.2f}) {direction} the score by {abs(contribution):.1f} points."
 
 
-def score_sme(sme_id: str) -> ScoreResponse:
-    sme = FIXTURES.sme(sme_id)
-    if sme is None:
-        raise HTTPException(status_code=404, detail=f"No SME found with id {sme_id}")
-
-    feats = compute_features(sme_id)
+def score_sme(rec: Records) -> ScoreResponse:
+    sme = rec.sme
+    sme_id = sme["id"]
+    feats = compute_features(rec)
 
     # A confirmed circular/round-trip payment is treated as suspected fraud,
     # not a bad credit risk to price in. We don't score it at all — the
@@ -146,10 +166,11 @@ def score_sme(sme_id: str) -> ScoreResponse:
             macro_reasons=[],
             excluded=True,
             exclusion_reason=(
-                "A circular/round-trip payment pattern was detected on this business's bank "
-                "records, consistent with money laundering or fake trade activity. The "
-                "business is excluded from scoring and flagged for manual review rather than "
-                "assigned a credit score."
+                "A circular money-flow loop was detected in this business's transaction graph "
+                "(" + "; ".join(c.describe() for c in rec.graph().cycles) + "), "
+                "consistent with round-tripping or fake trade activity. The business is "
+                "excluded from scoring and flagged for manual review rather than assigned a "
+                "credit score."
             ),
         )
 
@@ -191,11 +212,54 @@ def health():
     return {"status": "ok"}
 
 
-@app.get("/score/{sme_id}", response_model=ScoreResponse)
-def get_score(sme_id: str):
-    return score_sme(sme_id)
+class FraudHop(BaseModel):
+    from_entity: str
+    to_entity: str
+    amount: float
+    date: str
+    source: str
 
 
-@app.get("/score", response_model=list[ScoreResponse])
-def get_all_scores():
-    return [score_sme(sme["id"]) for sme in FIXTURES.smes]
+class FraudCycle(BaseModel):
+    description: str
+    amount_out: float
+    amount_back: float
+    retention: float
+    span_days: int
+    hops: list[FraudHop]
+
+
+class FraudReport(BaseModel):
+    sme_id: str
+    flagged: bool
+    graph_nodes: int
+    graph_edges: int
+    circular_txn_ids: list[str]
+    cycles: list[FraudCycle]
+
+
+@app.post("/fraud", response_model=FraudReport)
+def post_fraud(req: ScoreRequest):
+    rec = req.to_records()
+    r = rec.graph()
+    return FraudReport(
+        sme_id=rec.sme["id"],
+        flagged=r.flagged,
+        graph_nodes=r.node_count,
+        graph_edges=r.edge_count,
+        circular_txn_ids=sorted(r.circular_txn_ids),
+        cycles=[
+            FraudCycle(
+                description=c.describe(), amount_out=c.amount_out, amount_back=c.amount_back,
+                retention=round(c.retention, 4), span_days=c.span_days,
+                hops=[FraudHop(from_entity=h.from_entity, to_entity=h.to_entity, amount=h.amount,
+                               date=h.date, source=h.source) for h in c.hops],
+            )
+            for c in r.cycles
+        ],
+    )
+
+
+@app.post("/score", response_model=ScoreResponse)
+def post_score(req: ScoreRequest):
+    return score_sme(req.to_records())

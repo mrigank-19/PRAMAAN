@@ -1,46 +1,60 @@
-// Digital Business Passport: a tamper-check hash over the verified record
-// set + score, stored locally for the demo (a real backend stores this in
-// the `passports` table — see database/schema.sql).
+import { api, API_BASE } from "./api";
 
 export interface Passport {
-  sme_id: string;
-  passport_hash: string;
-  verification_level: string;
-  issued_at: string;
-  net_score: number;
+  id: string;
+  passportHash: string;
+  verificationLevel: string;
+  netScore: number;
+  issuedAt: string;
+  chainStatus: "not_anchored" | "pending" | "anchored" | "failed";
+  chainTx: string | null;
+  chainAnchoredAt: string | null;
+  chainError: string | null;
+  chainEnabled: boolean;
+  chainNetwork: string;
+  chainExplorerUrl: string | null;
 }
 
-async function sha256Hex(message: string): Promise<string> {
-  const bytes = new TextEncoder().encode(message);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
+export const fetchPassport = async (): Promise<Passport | null> =>
+  (await api<{ passport: Passport | null }>("/api/passport")).passport;
 
-function storageKey(smeId: string): string {
-  return `cb_passport_${smeId}`;
-}
+export const generatePassport = () => api<Passport>("/api/passport", { method: "POST" });
 
-export function getStoredPassport(smeId: string): Passport | null {
-  const raw = localStorage.getItem(storageKey(smeId));
-  return raw ? (JSON.parse(raw) as Passport) : null;
-}
+export const retryAnchor = () => api<Passport>("/api/passport/anchor", { method: "POST" });
 
-export async function generatePassport(
-  smeId: string,
-  netScore: number,
-  verifiedCount: number
-): Promise<Passport> {
-  const payload = JSON.stringify({ smeId, netScore, verifiedCount, ts: Date.now() });
-  const hash = await sha256Hex(payload);
-  const passport: Passport = {
-    sme_id: smeId,
-    passport_hash: hash,
-    verification_level: `Confirmed by ${verifiedCount} verified record${verifiedCount === 1 ? "" : "s"}`,
-    issued_at: new Date().toISOString(),
-    net_score: netScore,
+export interface Verification {
+  found: boolean;
+  status: "NOT_FOUND" | "TAMPERED" | "VERIFIED_ON_CHAIN" | "ANCHORING" | "INTACT_NOT_ANCHORED";
+  message: string;
+  passportId?: string;
+  businessName?: string;
+  netScore?: number;
+  verificationLevel?: string;
+  issuedAt?: string;
+  fingerprint?: string;
+  recordIntact?: boolean;
+  chain?: {
+    enabled: boolean;
+    network: string;
+    status: string;
+    txHash: string | null;
+    explorerUrl: string | null;
+    anchoredAt: string | null;
+    matchesChain: boolean | null;
+    onChainFingerprint?: string | null;
+    error?: string;
   };
-  localStorage.setItem(storageKey(smeId), JSON.stringify(passport));
-  return passport;
+}
+
+/** Public: a lender can check a passport without signing in, so this does not use the signed-in api() helper. */
+export async function verifyPassport(id: string): Promise<Verification> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}/api/verify/${encodeURIComponent(id.trim())}`);
+  } catch {
+    throw new Error("Couldn't reach the CredBridge backend. Make sure it is running.");
+  }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.message ?? "Could not verify this passport");
+  return body as Verification;
 }

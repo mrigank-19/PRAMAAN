@@ -1,7 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { sendOtp, signUp, startSession, verifyOtp } from "../lib/auth";
-import { resetBusinessProfile } from "../lib/business";
+import { sendOtp, signUp, verifyOtp } from "../lib/auth";
+import { errorMessage } from "../lib/useAsync";
 
 type SignupStage = "details" | "otp";
 
@@ -14,6 +14,7 @@ export default function Signup() {
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   function handleDetailsSubmit(e: FormEvent) {
     e.preventDefault();
@@ -30,18 +31,23 @@ export default function Signup() {
     setStage("otp");
   }
 
-  function handleOtpSubmit(e: FormEvent) {
+  async function handleOtpSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
     if (!verifyOtp(otp)) {
       setError("Enter the 6-digit code (any 6 digits work in this demo build).");
       return;
     }
-    resetBusinessProfile(); // don't inherit onboarding progress from a prior test account
-    signUp({ fullName, email, mobile, password });
-    startSession();
-    // Stage 2 (business onboarding) isn't built yet.
-    navigate("/onboarding");
+    setSubmitting(true);
+    try {
+      await signUp({ fullName, email, mobile, password });
+      navigate("/onboarding");
+    } catch (err) {
+      setError(errorMessage(err));
+      setStage("details");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -114,8 +120,8 @@ export default function Signup() {
                   inputMode="numeric"
                 />
               </div>
-              <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }}>
-                Verify &amp; continue
+              <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }} disabled={submitting}>
+                {submitting ? "Creating account..." : "Verify & continue"}
               </button>
             </form>
           </>

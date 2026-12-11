@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { adminLogin } from "../../lib/adminAuth";
+import { errorMessage } from "../../lib/useAsync";
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -8,12 +9,14 @@ export default function AdminLogin() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (adminLogin(email, password)) {
+    setError("");
+    try {
+      await adminLogin(email, password);
       navigate("/admin");
-    } else {
-      setError("Invalid admin credentials.");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : errorMessage(err));
     }
   }
 

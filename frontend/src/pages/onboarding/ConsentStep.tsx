@@ -1,13 +1,24 @@
 import { useState } from "react";
 import { giveConsent } from "../../lib/business";
+import { errorMessage } from "../../lib/useAsync";
 
 export default function ConsentStep({ onNext }: { onNext: () => void }) {
   const [agreed, setAgreed] = useState(false);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  function handleContinue() {
+  async function handleContinue() {
     if (!agreed) return;
-    giveConsent();
-    onNext();
+    setSaving(true);
+    setError("");
+    try {
+      await giveConsent();
+      onNext();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -26,10 +37,11 @@ export default function ConsentStep({ onNext }: { onNext: () => void }) {
         <span>I understand and agree to let CredBridge access the data sources I connect, for the
         purpose of verification and credit scoring.</span>
       </label>
+      {error && <div className="cb-error">{error}</div>}
       <button
         className="cb-btn cb-btn-primary"
         style={{ width: "100%" }}
-        disabled={!agreed}
+        disabled={!agreed || saving}
         onClick={handleContinue}
       >
         Agree &amp; continue
