@@ -31,7 +31,7 @@ const STEPS = [
     body: [
       "Connect: bring your business records together.",
       "Verify: cross-check invoices, payments, shipments and other records.",
-      "Build: generate an explainable credit profile and Digital Business Passport.",
+      "Build: generate a verified credit profile and Digital Business Passport.",
     ],
     closing: "Our main differentiator: cross-source verification.",
   },
@@ -39,7 +39,7 @@ const STEPS = [
     heading: "One verified business identity. Multiple lending opportunities.",
     body: [
       "Understand your business credit profile.",
-      "See what supports your score.",
+      "See your score and how lenders view it.",
       "Generate your Digital Business Passport.",
       "Share it with lenders when you choose.",
       "Control what information you disclose and for how long.",

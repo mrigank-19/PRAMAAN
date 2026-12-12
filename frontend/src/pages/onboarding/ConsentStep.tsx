@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { giveConsent } from "../../lib/business";
 import { errorMessage } from "../../lib/useAsync";
+import { ErrorNote, LimeButton, StepHead } from "./OnboardingUI";
 
 export default function ConsentStep({ onNext }: { onNext: () => void }) {
   const [agreed, setAgreed] = useState(false);
@@ -21,31 +22,34 @@ export default function ConsentStep({ onNext }: { onNext: () => void }) {
     }
   }
 
+  const points = [
+    "We read your connected records (bank, GST, invoices, and anything else you connect) to verify your business activity.",
+    "We use them to generate your score and your Digital Business Passport.",
+    "We never share your passport with a lender without your separate, explicit action.",
+    "You can revoke any lender's access at any time from Access & Consent.",
+  ];
+
   return (
     <div>
-      <h2>Consent</h2>
-      <p className="cb-subtitle">What we collect, and why.</p>
-      <ul className="cb-intro-list" style={{ margin: "0 0 16px" }}>
-        <li>We read your connected records (bank, GST, invoices, and anything else you connect) to
-        verify your business activity.</li>
-        <li>We use them to generate your credit score and Digital Business Passport.</li>
-        <li>We never share your passport with a lender without your separate, explicit action.</li>
-        <li>You can revoke any lender's access at any time from Sharing &amp; Access.</li>
+      <StepHead label="Step 04 · Consent" title="Consent" text="What we collect, and why." />
+      <ul className="space-y-3 mb-6">
+        {points.map((t, i) => (
+          <li key={t} className="flex gap-3 text-sm text-ink leading-relaxed">
+            <span className="font-mono text-[11px] text-muted pt-0.5">0{i + 1}</span>
+            <span>{t}</span>
+          </li>
+        ))}
       </ul>
-      <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginBottom: 20 }}>
-        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-        <span>I understand and agree to let CredBridge access the data sources I connect, for the
-        purpose of verification and credit scoring.</span>
+      <label className="flex gap-3 items-start p-4 rounded-xl bg-white border border-line mb-5 cursor-pointer">
+        <input type="checkbox" className="mt-0.5 w-4 h-4 accent-ink" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+        <span className="text-sm text-ink">
+          I understand and agree to let PRAMAAN access the data sources I connect, for the purpose of verification and scoring.
+        </span>
       </label>
-      {error && <div className="cb-error">{error}</div>}
-      <button
-        className="cb-btn cb-btn-primary"
-        style={{ width: "100%" }}
-        disabled={!agreed || saving}
-        onClick={handleContinue}
-      >
+      <ErrorNote message={error} />
+      <LimeButton disabled={!agreed || saving} onClick={handleContinue}>
         Agree &amp; continue
-      </button>
+      </LimeButton>
     </div>
   );
 }

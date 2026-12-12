@@ -86,6 +86,30 @@ export interface LoanRow {
   disbursedAt: string | null;
 }
 
+export interface Connector {
+  id: string;
+  name: string;
+  status: "active" | "degraded" | "down" | "off";
+  uptimePct?: number;
+  latencyMs?: number;
+  successPct?: number;
+  connections: number;
+  what: string;
+  lastSync: string | null;
+  network?: string;
+  latestBlock?: number | null;
+}
+
+export interface ApiCall {
+  at: string;
+  connector: string;
+  endpoint: string;
+  hash: string;
+  status: string;
+  ms: number;
+  business: string;
+}
+
 export interface SystemHealth {
   backend: { ok: boolean };
   database: { ok: boolean; latencyMs: number };
@@ -93,12 +117,15 @@ export interface SystemHealth {
   chain: {
     enabled: boolean;
     network: string;
+    contract: string | null;
     ok: boolean;
     latestBlock: number | null;
     passportsAnchored: number;
     passportsPending: number;
     passportsFailed: number;
   };
+  connectors: Connector[];
+  recentCalls: ApiCall[];
 }
 
 export const fetchAnalytics = () => api<Analytics>("/api/admin/analytics", admin);
@@ -134,6 +161,9 @@ export interface AuditRow {
   detail: string | null;
   smeId: string | null;
   businessName: string | null;
+  passportId: string | null;
+  chainTx: string | null;
+  chainStatus: string | null;
 }
 
 export interface AuditPage {
@@ -146,3 +176,6 @@ export const fetchConsents = (status: string, limit: number, offset: number) =>
   api<ConsentPage>(`/api/admin/consents?status=${status}&limit=${limit}&offset=${offset}`, admin);
 export const fetchAudit = (action: string, limit: number, offset: number) =>
   api<AuditPage>(`/api/admin/audit?action=${encodeURIComponent(action)}&limit=${limit}&offset=${offset}`, admin);
+
+export const fetchSmeAudit = (smeId: string, limit = 8) =>
+  api<AuditPage>(`/api/admin/audit?sme=${smeId}&limit=${limit}&offset=0`, admin);

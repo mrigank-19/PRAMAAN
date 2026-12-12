@@ -35,7 +35,7 @@ def by_name(name):
 def test_genuine_sme_scores_high_and_clean():
     p = payload_for(by_name("Sunrise Textiles"))
     r = client.post("/score", json=p).json()
-    assert not r["excluded"] and r["net_score"] > 90
+    assert not r["excluded"] and 85 < r["net_score"] < 95
     assert not client.post("/fraud", json=p).json()["flagged"]
 
 
@@ -64,4 +64,12 @@ def test_two_way_trade_with_supplier_is_not_flagged():
 def test_thin_file_scores_without_flag():
     p = payload_for(by_name("New Venture Co"))
     r = client.post("/score", json=p).json()
-    assert not r["excluded"] and 70 < r["net_score"] < 100
+    assert not r["excluded"] and 70 < r["net_score"] < 95
+
+
+def test_no_score_reaches_100():
+    from main import calibrate, CEILING
+    assert calibrate(50) == 50 and calibrate(70) == 70
+    scores = [calibrate(x) for x in (71, 80, 100, 120, 500, 10_000)]
+    assert scores == sorted(scores) and len(set(scores)) >= 4
+    assert all(s < CEILING for s in scores) and round(calibrate(10_000), 1) < 95

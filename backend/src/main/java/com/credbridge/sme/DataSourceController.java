@@ -48,7 +48,7 @@ public class DataSourceController {
                 "SELECT status FROM data_sources WHERE sme_id = ? AND source_type = ? FOR UPDATE",
                 String.class, smeId, type);
         if (!"connected".equals(status)) {
-            jdbc.update("UPDATE data_sources SET status = 'connected', connected_at = now() WHERE sme_id = ? AND source_type = ?",
+            jdbc.update("UPDATE data_sources SET status = 'connected', connected_at = now(), last_synced_at = now() WHERE sme_id = ? AND source_type = ?",
                     smeId, type);
             // Seeded demo businesses already carry their records; only fresh signups ingest.
             String persona = jdbc.queryForObject("SELECT persona_type FROM smes WHERE id = ?", String.class, smeId);
@@ -61,11 +61,33 @@ public class DataSourceController {
         return sources(smeId);
     }
 
+    /** Refreshes a connected source. The connectors are synthetic, so this only records the new sync time. */
+    @PostMapping("/{type}/resync")
+    public List<Map<String, Object>> resync(@PathVariable String type) {
+        UUID smeId = Api.smeId();
+        if (!AuthController.SOURCE_TYPES.contains(type)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown data source " + type);
+        }
+        int n = jdbc.update("UPDATE data_sources SET last_synced_at = now() WHERE sme_id = ? AND source_type = ? AND status = 'connected'",
+                smeId, type);
+        if (n == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Connect this source first");
+        }
+        audit.record("source_resynced", smeId, "Resynced " + type);
+        return sources(smeId);
+    }
+
     private List<Map<String, Object>> sources(UUID smeId) {
+        // Businesses created before a source type existed get its row here.
+        jdbc.update("""
+                INSERT INTO data_sources (sme_id, source_type)
+                SELECT ?, t FROM unnest(string_to_array(?, ',')) AS t
+                ON CONFLICT (sme_id, source_type) DO NOTHING""", smeId, String.join(",", AuthController.SOURCE_TYPES));
         return jdbc.queryForList("""
-                SELECT source_type AS "sourceType", status, connected_at::text AS "connectedAt"
+                SELECT source_type AS "sourceType", status, connected_at::text AS "connectedAt",
+                       last_synced_at::text AS "lastSyncedAt"
                 FROM data_sources WHERE sme_id = ?
-                ORDER BY array_position(ARRAY['bank','gst','invoices','shipping','utility','marketplace'], source_type)""",
+                ORDER BY array_position(ARRAY['bank','gst','invoices','shipping','utility','marketplace','tally'], source_type)""",
                 smeId);
     }
 }

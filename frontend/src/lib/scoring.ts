@@ -25,5 +25,13 @@ export interface ScoreResult {
   exclusion_reason: string | null;
 }
 
-// Computed by the Python scoring service via the backend.
-export const fetchScore = () => api<ScoreResult>("/api/score");
+// Full breakdown above is admin-only (see lib/adminData.ts). Owners get the number and a band:
+// how the score is built is proprietary.
+export interface OwnerScore {
+  net_score: number | null;
+  band: "Excellent" | "Good" | "Fair" | "Building" | null;
+  excluded: boolean;
+  message?: string;
+}
+
+export const fetchScore = () => api<OwnerScore>("/api/score");

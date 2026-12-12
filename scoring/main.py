@@ -17,6 +17,8 @@ Postgres and POSTs them here, so the frontend never calls this directly.
     GET  /health
 """
 import joblib
+import math
+
 import numpy as np
 import shap
 from fastapi import FastAPI, HTTPException
@@ -193,7 +195,8 @@ def score_sme(rec: Records) -> ScoreResponse:
     ]
 
     macro_points, macro_reasons = _macro_adjustment(sme["industry"])
-    net_score = float(np.clip(base_score + macro_points, 0, 100))
+    raw_score = base_score + macro_points
+    net_score = calibrate(raw_score)
 
     return ScoreResponse(
         sme_id=sme_id,
@@ -205,6 +208,22 @@ def score_sme(rec: Records) -> ScoreResponse:
         reasons=reasons,
         macro_reasons=macro_reasons,
     )
+
+
+# Scores ease off near the top so no business ever reaches 100, however clean its records (like a credit
+# bureau score that never hits its theoretical maximum). Below KNEE nothing changes; above it the score
+# approaches CEILING but can't reach it. Ranking is preserved: a better raw score always scores higher.
+KNEE = 70.0
+CEILING = 95.0
+SOFTNESS = 25.0
+
+
+def calibrate(raw: float) -> float:
+    raw = max(0.0, raw)
+    if raw <= KNEE:
+        return raw
+    eased = KNEE + (CEILING - KNEE) * (1 - math.exp(-(raw - KNEE) / SOFTNESS))
+    return min(eased, CEILING - 0.1)
 
 
 @app.get("/health")

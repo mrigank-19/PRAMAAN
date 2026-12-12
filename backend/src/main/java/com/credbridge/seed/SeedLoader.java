@@ -32,9 +32,15 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class SeedLoader implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(SeedLoader.class);
     private static final Map<String, String[]> DEMO_LOGINS = Map.of(
-            "Sunrise Textiles", new String[] {"sunrise@demo.in", "Sunrise Owner"},
-            "Apex Traders", new String[] {"apex@demo.in", "Apex Owner"},
-            "New Venture Co", new String[] {"newventure@demo.in", "New Venture Owner"});
+            "Sunrise Textiles", new String[] {"sunrise@demo.in", "Ravi Kumar"},
+            "Apex Traders", new String[] {"apex@demo.in", "Vikram Mehta"},
+            "New Venture Co", new String[] {"newventure@demo.in", "Ananya Rao"});
+
+    /** Registered addresses for the demo businesses (state matches the GSTIN state code). */
+    private static final Map<String, String> DEMO_ADDRESSES = Map.of(
+            "Sunrise Textiles", "Plot 14, MIDC Bhiwandi, Thane, Maharashtra",
+            "Apex Traders", "22 Chandni Chowk, New Delhi, Delhi",
+            "New Venture Co", "4th Floor, HSR Layout, Bengaluru, Karnataka");
 
     private final JdbcTemplate jdbc;
     private final TransactionTemplate tx;
@@ -96,7 +102,8 @@ public class SeedLoader implements ApplicationRunner {
                     INSERT INTO smes (id, business_name, industry, gstin, address, owner_pan, owner_aadhaar_masked,
                         identity_verified_at, consent_given_at, registration_date, years_in_operation, persona_type, onboarding_step)
                     VALUES (?,?,?,?,?,?,?, now(), now(), ?, ?, ?, 4)""",
-                    uuid(s, "id"), s.get("business_name"), s.get("industry"), s.get("gstin"), "Demo address, India",
+                    uuid(s, "id"), s.get("business_name"), s.get("industry"), s.get("gstin"),
+                    DEMO_ADDRESSES.getOrDefault((String) s.get("business_name"), "India"),
                     s.get("owner_pan"), "XXXX-XXXX-1234", date(s.get("registration_date")),
                     s.get("years_in_operation"), s.get("persona_type"));
             String[] login = DEMO_LOGINS.get((String) s.get("business_name"));

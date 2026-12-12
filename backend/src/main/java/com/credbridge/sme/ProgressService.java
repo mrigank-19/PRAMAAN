@@ -39,6 +39,21 @@ public class ProgressService {
         return new Progress(done, TOTAL, done >= TOTAL);
     }
 
+    /**
+     * A score needs the whole core picture: details, identity and all four core sources (bank, GST, invoices, shipping).
+     * A single source can't be cross-checked, so it would give a number that looks more certain than it is.
+     * The last step (utility or marketplace) is only needed for the passport.
+     */
+    public boolean canScore(UUID smeId) {
+        Map<String, Object> sme = jdbc.queryForMap("""
+                SELECT business_name, industry, gstin, address, years_in_operation, identity_verified_at
+                FROM smes WHERE id = ?""", smeId);
+        Set<String> connected = jdbc.queryForList(
+                        "SELECT source_type FROM data_sources WHERE sme_id = ? AND status = 'connected'",
+                        String.class, smeId).stream().collect(Collectors.toSet());
+        return detailsComplete(sme) && sme.get("identity_verified_at") != null && connected.containsAll(REQUIRED_SOURCES);
+    }
+
     public static boolean detailsComplete(Map<String, Object> sme) {
         return notBlank(sme.get("business_name")) && notBlank(sme.get("industry")) && notBlank(sme.get("gstin"))
                 && notBlank(sme.get("address")) && sme.get("years_in_operation") != null;

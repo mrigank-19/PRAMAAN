@@ -141,7 +141,7 @@ public class PassportService {
         if (rows.isEmpty()) {
             out.put("found", false);
             out.put("status", "NOT_FOUND");
-            out.put("message", "No passport with this ID was issued by CredBridge.");
+            out.put("message", "No passport with this ID was issued by PRAMAAN.");
             return out;
         }
         Map<String, Object> r = rows.get(0);

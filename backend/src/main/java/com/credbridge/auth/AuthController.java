@@ -25,7 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/auth")
 public class AuthController {
     public static final List<String> SOURCE_TYPES =
-            List.of("bank", "gst", "invoices", "shipping", "utility", "marketplace");
+            List.of("bank", "gst", "invoices", "shipping", "utility", "marketplace", "tally");
 
     record SignupRequest(@NotBlank String fullName, @NotBlank @Email String email, @NotBlank String mobile,
                          @NotBlank @Size(min = 6, max = 100) String password) {}

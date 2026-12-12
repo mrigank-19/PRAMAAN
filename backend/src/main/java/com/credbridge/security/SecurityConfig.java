@@ -31,7 +31,7 @@ public class SecurityConfig {
                 // Errors raised by controllers are re-dispatched to /error; without this they all surface as 401.
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                .requestMatchers("/api/auth/**", "/api/health", "/api/verify/**").permitAll()
+                .requestMatchers("/api/auth/**", "/api/health", "/api/verify/**", "/api/shared/**").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/**").hasRole("SME_OWNER")
                 .anyRequest().denyAll())

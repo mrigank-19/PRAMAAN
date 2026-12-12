@@ -63,6 +63,10 @@ public class ChainService {
         return !rpcUrl.isEmpty() && !privateKey.isEmpty() && !contract.isEmpty();
     }
 
+    public String contractAddress() {
+        return contract;
+    }
+
     public String networkName() {
         return networkName;
     }

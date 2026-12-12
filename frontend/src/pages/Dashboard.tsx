@@ -139,8 +139,8 @@ export default function Dashboard() {
 
           {complete && result?.excluded && (
             <div style={{ borderLeft: "3px solid var(--cb-danger)", paddingLeft: 12 }}>
-              <strong style={{ color: "var(--cb-danger)" }}>Excluded from scoring</strong>
-              <p>{result.exclusion_reason}</p>
+              <strong style={{ color: "var(--cb-danger)" }}>Score on hold</strong>
+              <p>{result.message}</p>
             </div>
           )}
 
@@ -150,8 +150,7 @@ export default function Dashboard() {
                 {result.net_score}
                 <span style={{ fontSize: "1rem", color: "var(--cb-text-dim)", fontWeight: 400 }}>
                   {" "}
-                  net score ({result.base_score} base {result.macro_adjustment >= 0 ? "+" : ""}
-                  {result.macro_adjustment} macro)
+                  / 100 · {result.band}
                 </span>
               </p>
               {passport ? (
@@ -180,7 +179,7 @@ export default function Dashboard() {
               )}
               {passportError && <div className="cb-error">{passportError}</div>}
               <div style={{ marginTop: 10 }}>
-                <Link to="/credit-profile" className="cb-btn">
+                <Link to="/passport" className="cb-btn">
                   View full Credit Profile
                 </Link>
               </div>

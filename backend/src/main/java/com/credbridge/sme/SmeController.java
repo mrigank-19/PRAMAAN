@@ -30,9 +30,12 @@ public class SmeController {
     private final JdbcTemplate jdbc;
 
     private final AuditService audit;
+    private final ConsentService consents;
 
     public SmeController(VerificationService verification, ScoreService scores, PassportService passports,
-                         OfferService offers, ProgressService progress, JdbcTemplate jdbc, AuditService audit) {
+                         OfferService offers, ProgressService progress, JdbcTemplate jdbc, AuditService audit,
+                         ConsentService consents) {
+        this.consents = consents;
         this.audit = audit;
         this.verification = verification;
         this.scores = scores;
@@ -53,9 +56,41 @@ public class SmeController {
         return Map.of("results", results, "summary", VerificationService.summarize(results));
     }
 
+    /**
+     * The owner's view of their score: the number and a band only. How the score is built (factors, points,
+     * industry adjustment) is proprietary and only shown in the admin panel.
+     */
     @GetMapping("/score")
-    public JsonNode score() {
-        return scores.compute(Api.smeId());
+    public Map<String, Object> score() {
+        Map<String, Object> out = new HashMap<>();
+        JsonNode r;
+        try {
+            r = scores.compute(Api.smeId());
+        } catch (ResponseStatusException e) {
+            if (e.getStatusCode() != HttpStatus.CONFLICT) throw e;
+            ProgressService.Progress p = progress.compute(Api.smeId());
+            out.put("excluded", false);
+            out.put("net_score", null);
+            out.put("band", null);
+            out.put("message", "Your score appears once your identity and your bank, GST, invoices and shipping data are in (" + p.completed() + " of " + p.total() + " steps so far).");
+            return out;
+        }
+        boolean excluded = r.path("excluded").asBoolean();
+        out.put("excluded", excluded);
+        if (excluded) {
+            out.put("net_score", null);
+            out.put("band", null);
+            out.put("message", "Your score is on hold while our team reviews your records. We'll update it once the review is done.");
+        } else {
+            double net = r.path("net_score").asDouble();
+            out.put("net_score", net);
+            out.put("band", band(net));
+        }
+        return out;
+    }
+
+    public static String band(double net) {
+        return net >= 80 ? "Excellent" : net >= 65 ? "Good" : net >= 50 ? "Fair" : "Building";
     }
 
     @GetMapping("/passport")
@@ -98,6 +133,7 @@ public class SmeController {
     @GetMapping("/sharing")
     public List<Map<String, Object>> sharing() {
         UUID smeId = Api.smeId();
+        consents.sweep(smeId);
         List<String> shared = jdbc.queryForList(
                 "SELECT lender_id::text FROM shares WHERE sme_id = ? AND revoked_at IS NULL", String.class, smeId);
         return offers.lenders().stream().map(l -> {

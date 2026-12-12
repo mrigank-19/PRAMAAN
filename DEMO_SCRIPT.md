@@ -66,9 +66,10 @@ and fraud, and scored by a real ML model — not a lookup table.
   stability helped by 3 points", etc). Emphasize: this is a real trained
   LightGBM model, not a hand-written formula — the explanations come
   straight out of the model via SHAP.
-- New Venture Co is a good contrast: thin file (short history, fewer
-  connected sources) but clean — still gets scored reasonably, showing the
-  model doesn't just reward volume of data.
+- New Venture Co is a good contrast: thin file (bank only so far):
+  it is deliberately NOT scored yet. A score needs identity plus bank, GST,
+  invoices and shipping, because a single source can't be cross-checked.
+  Connect the rest live and the score appears.
 
 ## 6. Dashboard, Passport, Sharing & Access (1 min)
 
@@ -108,4 +109,4 @@ If live demo breaks: the scoring API responses for all 3 personas are
 deterministic (fixed random seed in `scoring/train.py` + static fixtures
 in `data-gen/output/`), so a re-run from a clean localStorage reproduces
 the exact same numbers shown in testing: Sunrise ~100 (net score),
-Apex Traders excluded (-1, flagged), New Venture Co ~88.
+Apex Traders excluded (-1, flagged), New Venture Co not scored until its core sources are connected.

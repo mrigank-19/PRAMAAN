@@ -2,8 +2,39 @@ import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sendOtp, signUp, verifyOtp } from "../lib/auth";
 import { errorMessage } from "../lib/useAsync";
+import AuthLayout, { Field, FormError, PrimaryButton } from "./auth/AuthLayout";
+import { ArrowIcon } from "./landing/shared";
 
 type SignupStage = "details" | "otp";
+
+function Steps({ stage }: { stage: SignupStage }) {
+  const items: { key: SignupStage; label: string }[] = [
+    { key: "details", label: "Your details" },
+    { key: "otp", label: "Verify mobile" },
+  ];
+  return (
+    <ol className="flex items-center gap-2 mb-6" aria-label="Sign-up steps">
+      {items.map((it, i) => {
+        const active = it.key === stage;
+        const done = stage === "otp" && it.key === "details";
+        return (
+          <li key={it.key} className="flex items-center gap-2">
+            <span
+              className={`font-mono text-[11px] font-bold px-2 py-1 rounded-lg ${
+                active ? "bg-ink text-lime" : done ? "bg-ok/15 text-ink" : "bg-section text-muted"
+              }`}
+              aria-current={active ? "step" : undefined}
+            >
+              {done ? "✓" : `0${i + 1}`}
+            </span>
+            <span className={`text-xs font-semibold ${active ? "text-ink" : "text-muted"}`}>{it.label}</span>
+            {i === 0 && <span className="w-6 h-px bg-line mx-1" aria-hidden="true" />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -28,6 +59,7 @@ export default function Signup() {
       return;
     }
     sendOtp(mobile); // mock: always "succeeds"
+    setOtp("");
     setStage("otp");
   }
 
@@ -50,86 +82,73 @@ export default function Signup() {
     }
   }
 
+  const footer = (
+    <>
+      Already have an account?{" "}
+      <Link to="/login" className="font-semibold text-ink underline underline-offset-4">
+        Log in
+      </Link>
+    </>
+  );
+
+  if (stage === "otp") {
+    return (
+      <AuthLayout title="Verify your mobile" subtitle={`Enter the 6-digit code sent to ${mobile}. Demo build: any 6 digits work.`} footer={footer}>
+        <Steps stage={stage} />
+        <form onSubmit={handleOtpSubmit} noValidate>
+          <FormError message={error} />
+          <Field
+            id="otp"
+            label="Verification code"
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            maxLength={6}
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            placeholder="••••••"
+            style={{ letterSpacing: "0.5em", fontFamily: "var(--font-mono)", fontSize: "1.125rem", textAlign: "center" }}
+          />
+          <PrimaryButton disabled={submitting}>
+            {submitting ? "Creating account..." : "Verify & continue"}
+            {!submitting && <ArrowIcon />}
+          </PrimaryButton>
+          <button
+            type="button"
+            onClick={() => {
+              setError("");
+              setStage("details");
+            }}
+            className="w-full mt-3 py-2 text-xs font-semibold text-muted-strong hover:text-ink transition-colors"
+          >
+            ← Change my details
+          </button>
+        </form>
+      </AuthLayout>
+    );
+  }
+
   return (
-    <div className="cb-auth-page">
-      <div className="cb-auth-card cb-card">
-        {stage === "details" ? (
-          <>
-            <h1>Create your account</h1>
-            <p className="cb-subtitle">Takes about a minute.</p>
-            <form onSubmit={handleDetailsSubmit}>
-              {error && <div className="cb-error">{error}</div>}
-              <div className="cb-field">
-                <label htmlFor="fullName">Full name</label>
-                <input
-                  id="fullName"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  autoComplete="name"
-                />
-              </div>
-              <div className="cb-field">
-                <label htmlFor="email">Email address</label>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  autoComplete="email"
-                />
-              </div>
-              <div className="cb-field">
-                <label htmlFor="mobile">Mobile number</label>
-                <input
-                  id="mobile"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value)}
-                  autoComplete="tel"
-                />
-              </div>
-              <div className="cb-field">
-                <label htmlFor="password">Password</label>
-                <input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  autoComplete="new-password"
-                />
-              </div>
-              <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }}>
-                Continue
-              </button>
-            </form>
-          </>
-        ) : (
-          <>
-            <h1>Verify your account</h1>
-            <p className="cb-subtitle">
-              Enter the 6-digit code sent to {mobile}. (Demo build: any 6 digits work.)
-            </p>
-            <form onSubmit={handleOtpSubmit}>
-              {error && <div className="cb-error">{error}</div>}
-              <div className="cb-field">
-                <label htmlFor="otp">Verification code</label>
-                <input
-                  id="otp"
-                  value={otp}
-                  onChange={(e) => setOtp(e.target.value)}
-                  maxLength={6}
-                  inputMode="numeric"
-                />
-              </div>
-              <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }} disabled={submitting}>
-                {submitting ? "Creating account..." : "Verify & continue"}
-              </button>
-            </form>
-          </>
-        )}
-        <div className="cb-form-footer">
-          Already have an account? <Link to="/login">Log in</Link>
-        </div>
-      </div>
-    </div>
+    <AuthLayout title="Create your account" subtitle="Takes about a minute. Next, you'll add your business details." footer={footer}>
+      <Steps stage={stage} />
+      <form onSubmit={handleDetailsSubmit}>
+        <FormError message={error} />
+        <Field id="fullName" label="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
+        <Field id="email" label="Email address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        <Field id="mobile" label="Mobile number" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} autoComplete="tel" />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="new-password"
+          hint="At least 6 characters."
+        />
+        <PrimaryButton>
+          Continue <ArrowIcon />
+        </PrimaryButton>
+      </form>
+    </AuthLayout>
   );
 }

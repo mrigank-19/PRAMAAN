@@ -3,6 +3,9 @@
 
 export const API_BASE: string = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
 
+/** Fired whenever the signed-in session ends (logout, idle, expired) so in-memory caches can drop. */
+export const SESSION_ENDED_EVENT = "pm:session-ended";
+
 export type Realm = "sme" | "admin";
 
 const TOKEN_KEY: Record<Realm, string> = { sme: "cb_token", admin: "cb_admin_token" };
@@ -56,6 +59,7 @@ export async function api<T>(path: string, { method = "GET", body, realm = "sme"
   if (res.status === 401 && token) {
     // Expired or invalid session: drop it and send the user to sign in again.
     clearToken(realm);
+    window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
     window.location.assign(LOGIN_PATH[realm]);
     throw new ApiError("Your session has expired. Please sign in again.", 401);
   }

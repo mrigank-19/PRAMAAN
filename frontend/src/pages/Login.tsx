@@ -1,8 +1,13 @@
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../lib/auth";
 import { fetchBusiness } from "../lib/business";
 import { errorMessage } from "../lib/useAsync";
+import AuthLayout, { Field, FormError, PrimaryButton } from "./auth/AuthLayout";
+import { IDLE_NOTICE_KEY } from "../components/IdleLogout";
+import { ArrowIcon } from "./landing/shared";
+
+const DEMO_ACCOUNTS = ["sunrise@demo.in", "apex@demo.in", "newventure@demo.in"];
 
 export default function Login() {
   const navigate = useNavigate();
@@ -10,6 +15,10 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [idleNotice] = useState(() => sessionStorage.getItem(IDLE_NOTICE_KEY) === "1");
+  useEffect(() => {
+    sessionStorage.removeItem(IDLE_NOTICE_KEY);
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -29,43 +38,59 @@ export default function Login() {
   }
 
   return (
-    <div className="cb-auth-page">
-      <div className="cb-auth-card cb-card">
-        <h1>Log in</h1>
-        <p className="cb-subtitle">Welcome back.</p>
-        <form onSubmit={handleSubmit}>
-          {error && <div className="cb-error">{error}</div>}
-          <div className="cb-field">
-            <label htmlFor="email">Email address</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-            />
-          </div>
-          <div className="cb-field">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-            />
-          </div>
-          <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }} disabled={submitting}>
-            {submitting ? "Logging in..." : "Log in"}
-          </button>
-        </form>
-        <div className="cb-form-footer">
-          New to CredBridge? <Link to="/">Go to homepage</Link>
-        </div>
-        <div className="cb-form-footer" style={{ color: "var(--cb-text-dim)", fontSize: "0.85rem" }}>
-          Demo accounts (password <code>demo1234</code>): sunrise@demo.in, apex@demo.in, newventure@demo.in
+    <AuthLayout
+      title="Log in"
+      subtitle="Welcome back. Pick up where you left off."
+      footer={
+        <>
+          New to PRAMAAN?{" "}
+          <Link to="/signup" className="font-semibold text-ink underline underline-offset-4">
+            Create an account
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit}>
+        {idleNotice && (
+          <p role="status" className="mb-4 px-4 py-3 rounded-xl bg-warn/10 border border-warn/30 text-sm" data-testid="idle-notice">
+            You were signed out after 15 minutes of inactivity. Please log in again.
+          </p>
+        )}
+        <FormError message={error} />
+        <Field id="email" label="Email address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+        <Field
+          id="password"
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+        />
+        <PrimaryButton disabled={submitting}>
+          {submitting ? "Logging in..." : "Log in"}
+          {!submitting && <ArrowIcon />}
+        </PrimaryButton>
+      </form>
+
+      <div className="mt-7 pt-6 border-t border-line">
+        <p className="font-mono text-[10px] uppercase tracking-widest text-muted mb-3">Demo accounts • password demo1234</p>
+        <div className="flex flex-wrap gap-2">
+          {DEMO_ACCOUNTS.map((a) => (
+            <button
+              key={a}
+              type="button"
+              onClick={() => {
+                setEmail(a);
+                setPassword("demo1234");
+                setError("");
+              }}
+              className="px-3 py-1.5 rounded-lg bg-section border border-line hover:border-ink font-mono text-[11px] text-ink transition-colors"
+            >
+              {a}
+            </button>
+          ))}
         </div>
       </div>
-    </div>
+    </AuthLayout>
   );
 }

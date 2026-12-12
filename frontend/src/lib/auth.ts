@@ -1,4 +1,4 @@
-import { api, clearToken, getToken, setToken } from "./api";
+import { api, clearToken, getToken, setToken, SESSION_ENDED_EVENT } from "./api";
 
 export interface SessionUser {
   id: string;
@@ -15,23 +15,14 @@ interface Session {
 }
 
 const USER_KEY = "cb_user";
-const INTRO_KEY = "cb_intro_completed";
-
-// UI preference only, not account state.
-export function hasCompletedIntro(): boolean {
-  return localStorage.getItem(INTRO_KEY) === "true";
-}
-
-export function markIntroCompleted(): void {
-  localStorage.setItem(INTRO_KEY, "true");
-}
-
 export function getStoredUser(): SessionUser | null {
   const raw = localStorage.getItem(USER_KEY);
   return raw ? (JSON.parse(raw) as SessionUser) : null;
 }
 
 function startSession(session: Session): SessionUser {
+  localStorage.setItem("cb_last_active", String(Date.now())); // starts the 15-minute idle clock
+  window.dispatchEvent(new Event(SESSION_ENDED_EVENT)); // a new sign-in never inherits the last user's cached data
   setToken("sme", session.token);
   localStorage.setItem(USER_KEY, JSON.stringify(session.user));
   return session.user;
@@ -61,6 +52,8 @@ export function isAuthenticated(): boolean {
 export function logout(): void {
   clearToken("sme");
   localStorage.removeItem(USER_KEY);
+  localStorage.removeItem("cb_last_active");
+  window.dispatchEvent(new Event(SESSION_ENDED_EVENT));
 }
 
 export async function fetchMe(): Promise<SessionUser> {

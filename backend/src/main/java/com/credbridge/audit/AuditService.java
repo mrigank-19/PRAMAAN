@@ -60,8 +60,10 @@ public class AuditService {
         args.add(offset);
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT a.at::text AS "at", a.actor_type AS "actorType", a.actor_label AS "actor", a.action AS "action",
-                       a.detail AS "detail", a.sme_id::text AS "smeId", s.business_name AS "businessName"
-                FROM audit_events a LEFT JOIN smes s ON s.id = a.sme_id""" + where
+                       a.detail AS "detail", a.sme_id::text AS "smeId", s.business_name AS "businessName",
+                       p.id::text AS "passportId", p.chain_tx AS "chainTx", p.chain_status AS "chainStatus"
+                FROM audit_events a LEFT JOIN smes s ON s.id = a.sme_id
+                LEFT JOIN passports p ON p.id::text = (regexp_match(a.detail, 'Passport ([0-9a-f-]{36})'))[1]""" + where
                 + " ORDER BY a.at DESC LIMIT ? OFFSET ?", args.toArray());
         return Map.of("total", total == null ? 0 : total, "rows", rows,
                 "actions", jdbc.queryForList("SELECT DISTINCT action FROM audit_events ORDER BY action", String.class));

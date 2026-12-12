@@ -4,6 +4,7 @@ export interface DataSource {
   sourceType: string;
   status: "not_connected" | "pending" | "connected";
   connectedAt: string | null;
+  lastSyncedAt?: string | null;
 }
 
 export const fetchDataSources = () => api<DataSource[]>("/api/data-sources");

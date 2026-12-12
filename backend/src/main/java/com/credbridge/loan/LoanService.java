@@ -20,7 +20,7 @@ public class LoanService {
                    l.borrower_name AS "borrowerName", l.industry AS "industry",
                    l.score_at_application::float8 AS "scoreAtApplication",
                    l.amount_requested::float8 AS "amountRequested", l.amount_disbursed::float8 AS "amountDisbursed",
-                   l.interest_rate::float8 AS "interestRate", l.tenor_months AS "tenorMonths", l.status AS "status",
+                   l.interest_rate::float8 AS "interestRate", l.tenor_months AS "tenorMonths", l.status AS "status", l.product AS "product",
                    l.days_past_due AS "daysPastDue", l.is_synthetic AS "synthetic",
                    l.applied_at::text AS "appliedAt", l.decided_at::text AS "decidedAt",
                    l.disbursed_at::text AS "disbursedAt"
@@ -31,9 +31,11 @@ public class LoanService {
     private final ScoreService scores;
     private final AuditService audit;
     private final com.credbridge.sme.OfferService offers;
+    private final com.credbridge.sme.ConsentService consents;
 
     public LoanService(JdbcTemplate jdbc, PassportService passports, ScoreService scores, AuditService audit,
-                       com.credbridge.sme.OfferService offers) {
+                       com.credbridge.sme.OfferService offers, com.credbridge.sme.ConsentService consents) {
+        this.consents = consents;
         this.audit = audit;
         this.offers = offers;
         this.jdbc = jdbc;
@@ -46,6 +48,11 @@ public class LoanService {
     }
 
     public Map<String, Object> apply(UUID smeId, UUID lenderId, double amount, int tenorMonths) {
+        return apply(smeId, lenderId, amount, tenorMonths, null);
+    }
+
+    /** product: one of the lender's marketplace products (e.g. "working_capital"), or null for a plain application. */
+    public Map<String, Object> apply(UUID smeId, UUID lenderId, double amount, int tenorMonths, String product) {
         if (amount <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Enter a loan amount above zero");
         }
@@ -86,15 +93,25 @@ public class LoanService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You already have an open loan or application with this lender");
         }
         double rate = offers.rate(offers.lender(lenderId), net);
+        if (product != null && !product.isBlank()) {
+            var prod = com.credbridge.sme.MarketplaceService.product((String) offers.lender(lenderId).get("name"), product);
+            if (prod == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This lender doesn't offer that product");
+            }
+            rate = Math.max(8, Math.min(24, Math.round((rate + prod.rateAdj()) * 10) / 10.0));
+        } else {
+            product = null;
+        }
         Map<String, Object> sme = jdbc.queryForMap("SELECT business_name, industry FROM smes WHERE id = ?", smeId);
         UUID id = jdbc.queryForObject("""
                 INSERT INTO loans (sme_id, borrower_name, industry, lender_id, score_at_application, amount_requested,
-                    interest_rate, tenor_months, status)
-                VALUES (?,?,?,?,?,?,?,?, 'applied') RETURNING id""", UUID.class, smeId, sme.get("business_name"),
-                sme.get("industry"), lenderId, net, amount, rate, tenorMonths);
+                    interest_rate, tenor_months, status, product)
+                VALUES (?,?,?,?,?,?,?,?, 'applied', ?) RETURNING id""", UUID.class, smeId, sme.get("business_name"),
+                sme.get("industry"), lenderId, net, amount, rate, tenorMonths, product);
         // Applying sends the lender the business's data: the passport is shared with them automatically.
+        consents.sweep(smeId);
         jdbc.update("""
-                INSERT INTO shares (sme_id, lender_id) VALUES (?, ?)
+                INSERT INTO shares (sme_id, lender_id, purpose) VALUES (?, ?, 'Loan application')
                 ON CONFLICT (sme_id, lender_id) WHERE revoked_at IS NULL DO NOTHING""", smeId, lenderId);
         Map<String, Object> created = jdbc.queryForList(SELECT + " WHERE l.id = ?", id).get(0);
         audit.record("loan_applied", smeId, "Applied to " + created.get("lenderName") + " for ₹" + String.format("%,.0f", amount));

@@ -48,7 +48,7 @@ public class RecordsRepository {
                 jdbc.queryForList("""
                         SELECT id::text AS id, sme_id::text AS sme_id, source_type, status,
                                connected_at::text AS connected_at
-                        FROM data_sources WHERE sme_id = ?""", smeId),
+                        FROM data_sources WHERE sme_id = ? AND source_type <> 'tally'""", smeId),
                 jdbc.queryForList("""
                         SELECT id::text AS id, from_entity, to_entity, amount::float8 AS amount,
                                flow_date::text AS flow_date, source

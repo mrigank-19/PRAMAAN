@@ -1,101 +1,78 @@
-import RecordList from "../../components/RecordList";
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useCached } from "../../lib/pageCache";
+import { Link, useSearchParams } from "react-router-dom";
+import { AdminPage } from "../../components/admin/AdminFrame";
+import AdminRecordList from "../../components/admin/AdminRecordList";
+import { Chip, ErrorBox, Pills } from "../../components/admin/ui";
 import { fetchVerificationGroups } from "../../lib/adminData";
 import type { VerificationStatus } from "../../lib/verification";
 import { useAsync } from "../../lib/useAsync";
-
-const STATUS_COLOR: Record<VerificationStatus, string> = {
-  verified: "var(--cb-accent)",
-  flagged: "#e05c5c",
-  unconfirmed: "#d8a23c",
-};
 
 export default function AdminVerification() {
   const [searchParams] = useSearchParams();
   const initialStatus = (searchParams.get("status") as VerificationStatus | null) ?? "all";
   const [filter, setFilter] = useState<VerificationStatus | "all">(initialStatus);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const groups = useAsync(fetchVerificationGroups, []);
+  const groups = useCached("admin-verification", fetchVerificationGroups);
 
-  function toggle(id: string) {
+  const toggle = (id: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
     });
-  }
 
   return (
-    <div>
-      <h1>Data Verification</h1>
-      <p className="cb-muted">Verification results by business. Click a business to see the individual records.</p>
-      {groups.loading && <p>Running checks...</p>}
-      {groups.error && <div className="cb-error">{groups.error}</div>}
+    <AdminPage title="Data Verification." subtitle="Verification results by business. Open a business to see its individual records, or its full dossier from SME Management.">
+      {groups.error && <ErrorBox message={groups.error} onRetry={groups.reload} />}
+      {groups.loading && <p className="text-sm text-muted-strong mb-4">Running checks…</p>}
 
-      <div style={{ display: "flex", gap: "0.5rem", margin: "1rem 0" }}>
-        {(["all", "verified", "flagged", "unconfirmed"] as const).map((s) => (
-          <button
-            key={s}
-            className="cb-btn"
-            style={{
-              background: filter === s ? "var(--cb-accent)" : undefined,
-              borderColor: filter === s ? "var(--cb-accent)" : undefined,
-              textTransform: "capitalize",
-            }}
-            onClick={() => setFilter(s)}
-          >
-            {s}
-          </button>
-        ))}
+      <div className="mb-5">
+        <Pills
+          label="Record status"
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { v: "all", label: "All" },
+            { v: "verified", label: "Verified" },
+            { v: "flagged", label: "Flagged" },
+            { v: "unconfirmed", label: "Unconfirmed" },
+          ]}
+        />
       </div>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+      <div className="space-y-3">
         {(groups.data ?? []).map(({ id, businessName, results, summary }) => {
           const filtered = filter === "all" ? results : results.filter((r) => r.status === filter);
           if (filter !== "all" && filtered.length === 0) return null;
           const isOpen = expanded.has(id);
-
           return (
-            <div key={id} className="cb-card">
-              <button
-                onClick={() => toggle(id)}
-                style={{
-                  width: "100%",
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  background: "none",
-                  border: "none",
-                  color: "inherit",
-                  font: "inherit",
-                  cursor: "pointer",
-                  padding: 0,
-                }}
-              >
-                <strong>{businessName}</strong>
-                <span className="cb-muted" style={{ fontSize: "0.85rem" }}>
-                  {summary.verified} verified · {summary.flagged} flagged · {summary.unconfirmed} unconfirmed
-                  {"  "}
-                  {isOpen ? "▲" : "▼"}
+            <div key={id} className="bg-white rounded-2xl border border-line">
+              <button type="button" onClick={() => toggle(id)} aria-expanded={isOpen} className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left">
+                <strong className="font-display text-lg">{businessName}</strong>
+                <span className="flex items-center gap-2 flex-wrap justify-end">
+                  <Chip tone="ok">{summary.verified} verified</Chip>
+                  {summary.flagged > 0 && <Chip tone="bad">{summary.flagged} flagged</Chip>}
+                  {summary.unconfirmed > 0 && <Chip tone="warn">{summary.unconfirmed} unconfirmed</Chip>}
+                  <span className="text-muted-strong text-xs ml-1" aria-hidden="true">
+                    {isOpen ? "▲" : "▼"}
+                  </span>
                 </span>
               </button>
-
               {isOpen && (
-                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", marginTop: "0.9rem" }}>
-                  <RecordList key={filter} results={filtered} compact />
-                  {filtered.length === 0 && (
-                    <p className="cb-muted" style={{ margin: 0 }}>
-                      No records match this filter for this business.
-                    </p>
-                  )}
+                <div className="px-5 pb-5">
+                  <AdminRecordList key={filter} results={filtered} compact />
+                  {filtered.length === 0 && <p className="text-sm text-muted-strong">No records match this filter for this business.</p>}
+                  <Link to={`/admin/smes/${id}`} className="inline-block mt-4 text-sm font-semibold underline underline-offset-4">
+                    Open full dossier →
+                  </Link>
                 </div>
               )}
             </div>
           );
         })}
       </div>
-    </div>
+    </AdminPage>
   );
 }

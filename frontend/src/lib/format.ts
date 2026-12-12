@@ -7,3 +7,11 @@ export function inr(n: number): string {
 }
 
 export const pct = (n: number) => `${n.toFixed(1)}%`;
+
+/** Parses a Postgres timestamp as text ("2026-12-12 05:30:00.123+05:30" or "...+00") or a plain date. */
+export function parseTs(s: string | null | undefined): Date | null {
+  if (!s) return null;
+  const iso = s.length <= 10 ? s + "T00:00:00" : s.replace(" ", "T").replace(/([+-]\d\d)$/, "$1:00");
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? null : d;
+}

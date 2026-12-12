@@ -289,3 +289,18 @@ a {
   text-align: center;
   padding: 24px;
 }
+
+/* Standalone text inputs (copilot chat and password box) */
+.cb-input {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cb-border);
+  background: var(--cb-bg);
+  color: var(--cb-text);
+  font-size: 0.95rem;
+}
+
+.cb-input:focus {
+  outline: none;
+  border-color: var(--cb-accent);
+}

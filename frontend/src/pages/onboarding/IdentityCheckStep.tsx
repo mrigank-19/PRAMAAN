@@ -1,6 +1,7 @@
 import { FormEvent, useState } from "react";
 import { runIdentityCheck } from "../../lib/business";
 import { errorMessage } from "../../lib/useAsync";
+import { ErrorNote, Label, LimeButton, StepHead, inputCls } from "./OnboardingUI";
 
 export default function IdentityCheckStep({ onNext }: { onNext: () => void }) {
   const [ownerPan, setOwnerPan] = useState("");
@@ -35,33 +36,19 @@ export default function IdentityCheckStep({ onNext }: { onNext: () => void }) {
 
   return (
     <form onSubmit={handleSubmit}>
-      <h2>Identity check</h2>
-      <p className="cb-subtitle">
-        Simulated DigiLocker check (demo build — no real government API call is made).
-      </p>
-      {error && <div className="cb-error">{error}</div>}
-      <div className="cb-field">
-        <label htmlFor="ownerPan">Owner PAN</label>
-        <input
-          id="ownerPan"
-          value={ownerPan}
-          onChange={(e) => setOwnerPan(e.target.value)}
-          placeholder="ABCDE1234F"
-        />
+      <StepHead label="Step 02 · Identity" title="Identity check" text="Simulated DigiLocker check (demo build: no real government API call is made). We keep only the last 4 digits of your Aadhaar." />
+      <ErrorNote message={error} />
+      <div className="mb-4">
+        <Label htmlFor="ownerPan">Owner PAN</Label>
+        <input id="ownerPan" className={`${inputCls} font-mono uppercase`} value={ownerPan} onChange={(e) => setOwnerPan(e.target.value)} placeholder="ABCDE1234F" />
       </div>
-      <div className="cb-field">
-        <label htmlFor="aadhaar">Aadhaar number</label>
-        <input
-          id="aadhaar"
-          value={aadhaar}
-          onChange={(e) => setAadhaar(e.target.value)}
-          placeholder="12-digit number"
-          inputMode="numeric"
-        />
+      <div className="mb-4">
+        <Label htmlFor="aadhaar">Aadhaar number</Label>
+        <input id="aadhaar" className={`${inputCls} font-mono`} value={aadhaar} onChange={(e) => setAadhaar(e.target.value)} placeholder="12-digit number" inputMode="numeric" />
       </div>
-      <button className="cb-btn cb-btn-primary" type="submit" style={{ width: "100%" }} disabled={checking}>
+      <LimeButton type="submit" disabled={checking}>
         {checking ? "Verifying..." : "Verify identity"}
-      </button>
+      </LimeButton>
     </form>
   );
 }

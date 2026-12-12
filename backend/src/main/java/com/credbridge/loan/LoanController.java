@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/loans")
 public class LoanController {
-    public record ApplyRequest(UUID lenderId, Double amount, Integer tenorMonths) {}
+    public record ApplyRequest(UUID lenderId, Double amount, Integer tenorMonths, String product) {}
 
     private final LoanService loans;
 
@@ -32,6 +32,6 @@ public class LoanController {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.BAD_REQUEST, "Choose a lender and an amount");
         }
-        return loans.apply(Api.smeId(), req.lenderId(), req.amount(), req.tenorMonths() == null ? 12 : req.tenorMonths());
+        return loans.apply(Api.smeId(), req.lenderId(), req.amount(), req.tenorMonths() == null ? 12 : req.tenorMonths(), req.product());
     }
 }
