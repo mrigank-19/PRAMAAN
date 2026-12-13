@@ -2,22 +2,13 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { parseTs } from "../../lib/format";
 import { fetchSharedView, SharedView } from "../../lib/consents";
-import { concentration, inrShort, location, passportNumber, sectorLabel } from "../../components/passport/passportFormat";
+import { location, passportNumber, sectorLabel } from "../../components/passport/passportFormat";
+import SharedDataTiles from "../../components/passport/SharedDataTiles";
 
 function fmtDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const d = parseTs(iso);
   return !d ? "—" : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-}
-
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="bg-white rounded-2xl border border-line p-5">
-      <span className="block font-mono text-[11px] tracking-wider text-muted-strong mb-2">{label}</span>
-      <span className="block font-display text-2xl font-extrabold tabular-nums">{value}</span>
-      {note && <span className="block text-xs text-muted-strong mt-1">{note}</span>}
-    </div>
-  );
 }
 
 /** Public page behind a scoped share link. Shows only the fields the business switched on. */
@@ -81,24 +72,8 @@ export default function SharedPassportPage() {
               )}
             </div>
 
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-              {d?.cashflow && (
-                <>
-                  <Tile label="AVG MONTHLY INFLOW" value={inrShort(d.cashflow.avgMonthlyInflow)} note={d.cashflow.inflowChangePct != null ? `${d.cashflow.inflowChangePct >= 0 ? "▲" : "▼"} ${Math.abs(d.cashflow.inflowChangePct)}% vs prior quarter` : undefined} />
-                  <Tile label="ANNUALIZED INFLOW" value={inrShort(d.cashflow.annualInflow)} note={`${d.cashflow.monthsOfData ?? 0} months of bank data`} />
-                  <Tile
-                    label="NET CASH FLOW / MONTH"
-                    value={d.cashflow.netCashFlow == null ? "—" : `${d.cashflow.netCashFlow < 0 ? "−" : "+"}${inrShort(Math.abs(d.cashflow.netCashFlow))}`}
-                  />
-                </>
-              )}
-              {d?.gst && <Tile label="GST COMPLIANCE" value={`${Math.round(d.gst.onTimePct)}%`} note={`${d.gst.filings} returns filed on time · GSTIN ${view.business.gstin ?? "—"}`} />}
-              {d?.invoices && (
-                <Tile label="INVOICES" value={d.invoices.invoices.toLocaleString("en-IN")} note={`${d.invoices.withShipment.toLocaleString("en-IN")} with shipment proof · ${d.invoices.receivableDays ?? "—"} receivable days`} />
-              )}
-              {d?.buyers && <Tile label="BUYER CONCENTRATION" value={concentration(d.buyers.topBuyerSharePct)} note={`${d.buyers.buyerCount} buyers`} />}
-              {d?.tally && <Tile label="ACCOUNTING (TALLY)" value={d.tally.connected ? "Connected" : "Not connected"} />}
-              {d?.bankRaw && <Tile label="BANK STATEMENTS" value="On request" note={d.bankRaw.note} />}
+            <div className="mb-6">
+              <SharedDataTiles view={view} />
             </div>
 
             <div className="rounded-2xl bg-white border border-line p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">

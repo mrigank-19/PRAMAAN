@@ -8,6 +8,7 @@ import PassportPage from "./pages/app/PassportPage";
 import FinancialHealthPage from "./pages/app/FinancialHealthPage";
 import MarketplacePage from "./pages/app/MarketplacePage";
 import AccessConsentPage from "./pages/app/AccessConsentPage";
+import LenderViewPage from "./pages/app/LenderViewPage";
 import SharedPassportPage from "./pages/shared/SharedPassportPage";
 import BusinessProfilePage from "./pages/app/BusinessProfilePage";
 import SettingsPage from "./pages/app/SettingsPage";
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="/passport" element={<PassportPage />} />
         <Route path="/financial-health" element={<FinancialHealthPage />} />
         <Route path="/dashboard" element={<MarketplacePage />} />
+        <Route path="/dashboard/lender-view/:lenderId" element={<LenderViewPage />} />
         <Route path="/sharing" element={<AccessConsentPage />} />
         <Route path="/business-profile" element={<BusinessProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />

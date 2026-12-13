@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import Shell from "./Shell";
 import PassportShowcase from "../../components/passport/PassportShowcase";
@@ -215,6 +215,7 @@ function ApplyDialog({
   onClose: () => void;
   onDone: (msg: string) => void;
 }) {
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -230,6 +231,7 @@ function ApplyDialog({
     try {
       await applyForOffer(offer);
       onDone(`Application sent. ${offer.lender.name} has received your passport and will decide on its own systems.`);
+      navigate(`/dashboard/lender-view/${offer.lender.id}?sent=1`);
     } catch (e) {
       setError(errorMessage(e));
       setBusy(false);
@@ -264,7 +266,10 @@ function ApplyDialog({
         {hasPassport ? (
           <p className="text-sm text-ink mb-5">
             Your verified passport will be sent to <strong>{offer.lender.name}</strong>. They make the final decision on their own systems. You can
-            revoke their access later in Access &amp; Consent.
+            revoke their access later in Access &amp; Consent.{" "}
+            <Link to={`/dashboard/lender-view/${offer.lender.id}`} className="font-semibold underline whitespace-nowrap" data-testid="apply-preview">
+              See what they'll receive →
+            </Link>
           </p>
         ) : (
           <p className="text-sm mb-5 px-4 py-3 rounded-xl bg-warn/10 border border-warn/30">
@@ -556,6 +561,9 @@ export default function MarketplacePage() {
                     <span className="font-semibold">{a.lenderName}</span>
                     <span className="text-muted-strong">{lakhs(a.amount)}</span>
                     <span className="px-2 py-0.5 rounded-md bg-section text-xs font-semibold">{APPLICATION_LABEL[a.status] ?? a.status}</span>
+                    <Link to={`/dashboard/lender-view/${a.lenderId}`} className="text-xs font-semibold underline whitespace-nowrap" data-testid="application-lender-view">
+                      What they see →
+                    </Link>
                   </li>
                 ))}
               </ul>

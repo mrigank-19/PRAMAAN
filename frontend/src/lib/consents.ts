@@ -114,3 +114,21 @@ export async function fetchSharedView(token: string): Promise<SharedView> {
   }
   return data as SharedView;
 }
+
+/** What a lender receives when this business applies (owner-only preview; read-only, no lender actions). */
+export interface LenderView extends Omit<SharedView, "expiresAt"> {
+  lender: { id: string; name: string; lenderType: string | null };
+  consent: { active: boolean; purpose: string; sharedAt: string | null; expiresAt: string | null };
+  allFields: { key: string; label: string }[];
+  application: {
+    amount: number;
+    interestRate: number;
+    tenorMonths: number;
+    product: string | null;
+    productName: string | null;
+    status: string;
+    appliedAt: string;
+  } | null;
+}
+
+export const fetchLenderView = (lenderId: string) => api<LenderView>(`/api/lender-view/${encodeURIComponent(lenderId)}`);
