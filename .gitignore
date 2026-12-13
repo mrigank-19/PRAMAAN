@@ -8,4 +8,4 @@ scoring/model/*.joblib
 backend/target/
 .idea/
 .vscode/
-frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo

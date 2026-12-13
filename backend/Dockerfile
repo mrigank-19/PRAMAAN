@@ -8,5 +8,7 @@ RUN mvn -q -f backend/pom.xml -DskipTests package
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /src/backend/target/credbridge-backend-0.1.0.jar app.jar
+# Keep the JVM inside a 512 MB free-tier container.
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
 EXPOSE 8080
 CMD ["java", "-jar", "app.jar"]

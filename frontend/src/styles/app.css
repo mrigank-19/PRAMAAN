@@ -32,6 +32,7 @@
 @source "../pages/admin";
 @source "../components/admin";
 @source "../components/passport";
+@source "../copilot";
 @source "../pages/Signup.tsx";
 @source "../pages/Onboarding.tsx";
 @source "../pages/onboarding";

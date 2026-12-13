@@ -1,0 +1,29 @@
+# Render Blueprint: the backend and the scoring service as two free Docker web services.
+# Postgres lives on Neon; the frontend on Vercel. See DEPLOY.md.
+services:
+  - type: web
+    name: pramaan-scoring
+    runtime: docker
+    plan: free
+    dockerfilePath: ./scoring/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+
+  - type: web
+    name: pramaan-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Neon direct connection string (host without -pooler)
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SCORING_URL
+        sync: false # https://<scoring service>.onrender.com
+      - key: CORS_ORIGINS
+        sync: false # https://<frontend>.vercel.app

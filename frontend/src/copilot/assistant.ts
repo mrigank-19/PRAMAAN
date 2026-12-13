@@ -1,7 +1,7 @@
 // Dialogue logic for the dashboard copilot. The trained model (nlu.ts) only works out what the owner wants;
 // every fact is read from our backend and every change is applied by the backend after the owner reviews it
 // (and enters their account password for email, phone and lender sharing).
-// Adapted from the PRAMAAN Copilot project's assistant, wired to CredBridge data instead of its demo record.
+// Adapted from the PRAMAAN Copilot project's assistant, wired to PRAMAAN data instead of its demo record.
 import { api } from "../lib/api";
 import { infer, lexiconMatch, Model } from "./nlu";
 
@@ -198,7 +198,7 @@ export class Assistant {
       return {
         text:
           "Your score is " + score.net_score + " out of 100 (" + score.band + ")." +
-          (asked ? "" : " How the score is calculated is CredBridge's own model, so I can't share a breakdown of it."),
+          (asked ? "" : " How the score is calculated is PRAMAAN's own model, so I can't share a breakdown of it."),
       };
     }
 
