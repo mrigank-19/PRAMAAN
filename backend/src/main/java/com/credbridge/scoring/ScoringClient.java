@@ -19,8 +19,9 @@ public class ScoringClient {
 
     public ScoringClient(@Value("${credbridge.scoring.url}") String baseUrl, RecordsRepository records) {
         var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(3));
-        factory.setReadTimeout(Duration.ofSeconds(30));
+        // Generous limits: on a free host the scoring service may be waking from sleep.
+        factory.setConnectTimeout(Duration.ofSeconds(15));
+        factory.setReadTimeout(Duration.ofSeconds(90));
         this.http = RestClient.builder().baseUrl(baseUrl).requestFactory(factory).build();
         this.records = records;
     }
