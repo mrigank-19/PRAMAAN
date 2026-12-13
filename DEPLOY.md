@@ -5,7 +5,7 @@
 | Postgres | Neon (free) | Use the **direct** connection string (no `-pooler`). Tables and demo data are created on first backend start. |
 | Scoring (FastAPI) | Render free web service, Docker, `scoring/Dockerfile` | Health check `/health`. Listens on `$PORT`. |
 | Backend (Spring Boot) | Render free web service, Docker, `backend/Dockerfile` | Health check `/api/health`. |
-| Frontend (Vite) | Vercel, root directory `frontend` | `vercel.json` sends every path to `index.html` so deep links work. |
+| Frontend (Vite) | Netlify (or Vercel), base directory `frontend` | `netlify.toml` / `vercel.json` send every path to `index.html` so deep links work. |
 
 `render.yaml` describes both Render services (New > Blueprint in the Render dashboard).
 
@@ -18,7 +18,7 @@
 - `CORS_ORIGINS` = the frontend URL, e.g. `https://pramaan.vercel.app` (comma-separate several)
 - Optional: `ADMIN_PASSWORD`, `BLOCKCHAIN_*` (leave empty to run without a chain)
 
-**Frontend (Vercel)**
+**Frontend (Netlify or Vercel)**
 - `VITE_API_URL` = public URL of the backend, e.g. `https://pramaan-backend.onrender.com` (no trailing slash). It is baked in at build time, so redeploy after changing it.
 
 ## Free-tier behaviour
