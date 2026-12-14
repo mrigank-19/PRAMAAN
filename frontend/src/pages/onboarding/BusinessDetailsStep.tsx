@@ -1,7 +1,7 @@
 import { FormEvent, useState } from "react";
 import { BusinessDetails, saveBusinessDetails } from "../../lib/business";
 import { INDUSTRIES } from "../../lib/industries";
-import { clearPrefillGstin, readPrefillGstin } from "../../lib/prefill";
+import { clearPrefillGstin, readPrefillGstin, readPrefillName, savePrefillName } from "../../lib/prefill";
 import { errorMessage } from "../../lib/useAsync";
 import { ErrorNote, Label, LimeButton, StepHead, inputCls } from "./OnboardingUI";
 
@@ -12,7 +12,7 @@ export default function BusinessDetailsStep({
   initial: BusinessDetails | null;
   onNext: () => void;
 }) {
-  const [businessName, setBusinessName] = useState(initial?.businessName ?? "");
+  const [businessName, setBusinessName] = useState(() => initial?.businessName || readPrefillName());
   const [industry, setIndustry] = useState<string>(initial?.industry ?? INDUSTRIES[0]);
   const [gstin, setGstin] = useState(initial?.gstin || readPrefillGstin());
   const [address, setAddress] = useState(initial?.address ?? "");
@@ -31,6 +31,7 @@ export default function BusinessDetailsStep({
     try {
       await saveBusinessDetails({ businessName, industry, gstin, address, yearsInOperation: Number(yearsInOperation) });
       clearPrefillGstin();
+      savePrefillName("");
       onNext();
     } catch (err) {
       setError(errorMessage(err));

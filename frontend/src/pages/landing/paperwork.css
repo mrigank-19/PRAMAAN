@@ -1,9 +1,55 @@
+.paper-landing {
+  /* The app's Tailwind utilities inherit these values only on the landing page. */
+  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --paper: #e4f2ee;
+  --teal: #006c62;
+  --teal-hover: #00544c;
+  --ribbon: #ff7029;
+  --color-section: #f5faf8;
+  --color-card-soft: #edf6f3;
+  --color-ink: #082c2b;
+  --color-muted-strong: #365a55;
+  --color-muted: #4a6964;
+  --color-line: #cadfd8;
+  --color-canvas: #063d3b;
+  --color-ink-dark: #0d4945;
+  --color-line-dark: #326964;
+  --color-lime: #a2f0d9;
+  --color-lime-strong: #c9f8e9;
+  --color-ok: #006952;
+  --color-warn: #ffb47f;
+  --color-bad: #a62825;
+  font-family: var(--font-sans);
+  font-weight: 450;
+  color: var(--color-ink);
+  background: var(--paper);
+}
+.paper-landing .paper-dark {
+  --color-ok: #a2f0d9;
+  --color-bad: #ffb1a7;
+  --color-muted: #b2d1ca;
+}
+.paper-landing :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
+}
+.paper-landing .paper-dark :focus-visible {
+  outline-color: var(--color-lime);
+  box-shadow: 0 0 0 3px var(--color-canvas);
+}
+.paper-brand img,
+.paper-art {
+  filter: url("#paper-teal");
+}
+.paper-art {
+  position: relative;
+}
 .paper-nav,
-.paper-hero,
-.paper-start {
-  font-family: "DM Sans Variable", sans-serif;
-  color: #0a0b2d;
-  background: #e3e8fd;
+.paper-hero {
+  color: var(--color-ink);
+  background: var(--paper);
 }
 .paper-nav {
   display: flex;
@@ -24,7 +70,7 @@
   align-items: center;
 }
 .paper-nav a:hover {
-  color: #3026ec;
+  color: var(--teal);
 }
 .paper-nav .paper-brand {
   font:
@@ -32,7 +78,7 @@
     sans-serif;
   gap: 0.27em;
   letter-spacing: -0.035em;
-  color: #07070b;
+  color: var(--color-ink);
 }
 .paper-brand img {
   width: 1.7em;
@@ -69,7 +115,7 @@
   letter-spacing: -0.064em;
 }
 .paper-hero h1 span {
-  color: #3026ee;
+  color: var(--teal);
 }
 .paper-hero p {
   font-size: 1.92vw;
@@ -82,22 +128,23 @@
   justify-content: center;
   gap: 0.26em;
   align-items: center;
-  background: #3026ea;
+  background: var(--teal);
   color: white;
   border-radius: 100px;
   width: 23vw;
   height: 4.6vw;
   font-size: 1.9vw;
   font-weight: 800;
+  line-height: 1;
   letter-spacing: -0.025em;
 }
 .paper-demo:hover {
-  background: #2118cf;
+  background: var(--teal-hover);
 }
 .paper-hero small {
   display: block;
   font-size: 1.22vw;
-  color: #2d3067;
+  color: var(--color-muted-strong);
   margin-top: 0.86vw;
   line-height: 1.2;
 }
@@ -130,7 +177,7 @@
   place-items: center;
   border-radius: 50%;
   background: #fff9;
-  color: #2119a8;
+  color: var(--teal);
 }
 .paper-control svg {
   width: 21px;
@@ -138,35 +185,6 @@
 }
 .paper-control:hover {
   background: white;
-}
-.paper-start {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding: 36px 16px;
-}
-.paper-start input {
-  border: 1px solid #a4aac9;
-  border-radius: 10px;
-  padding: 12px;
-  background: white;
-}
-.paper-start button[type="button"] {
-  text-decoration: underline;
-}
-.paper-start button[type="submit"] {
-  background: #3026ea;
-  color: white;
-  padding: 12px 24px;
-  border-radius: 32px;
-  font-weight: 700;
-}
-.paper-start p {
-  width: 100%;
-  text-align: center;
-  color: #981c27;
 }
 @media (max-width: 900px) {
   .paper-nav nav {
@@ -209,7 +227,7 @@
     transform: none;
     padding: 8px;
     border-radius: 16px;
-    box-shadow: 0 12px 32px #15125224;
+    box-shadow: 0 12px 32px #082c2b24;
   }
   .paper-nav nav a {
     padding: 12px;
@@ -241,9 +259,6 @@
   .paper-scene .paper-control {
     top: -50px;
     right: 3%;
-  }
-  .paper-start {
-    flex-direction: column;
   }
 }
 

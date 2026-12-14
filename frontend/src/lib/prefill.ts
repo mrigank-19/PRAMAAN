@@ -19,3 +19,15 @@ export function readPrefillGstin(): string {
 export function clearPrefillGstin(): void {
   sessionStorage.removeItem(KEY);
 }
+
+const NAME_KEY = "pramaan_prefill_name";
+
+// The preview stays in React state until the visitor chooses Get started.
+export function savePrefillName(name: string) {
+  if (name) sessionStorage.setItem(NAME_KEY, name);
+  else sessionStorage.removeItem(NAME_KEY);
+}
+
+export function readPrefillName() {
+  return sessionStorage.getItem(NAME_KEY) ?? "";
+}
