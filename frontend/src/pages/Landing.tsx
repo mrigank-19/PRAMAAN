@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import Navbar from "./landing/Navbar";
+import StartProfile from "./landing/StartProfile";
 import Hero from "./landing/Hero";
 import Perspectives from "./landing/Perspectives";
 import FeatureGrid from "./landing/FeatureGrid";
@@ -37,9 +38,10 @@ export default function Landing() {
   return (
     <ToastProvider>
       <div className="pm-root min-h-screen overflow-x-hidden" data-testid="landing">
-        <Navbar onSandbox={openSandbox} />
+        <Navbar />
         <main>
-          <Hero />
+          <Hero onSandbox={openSandbox} />
+          <StartProfile />
           <Perspectives onLearnMore={scrollToHow} />
           <FeatureGrid />
           <Workflow />
