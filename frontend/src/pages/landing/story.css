@@ -363,7 +363,7 @@
   flex-wrap: wrap;
   gap: 1.4rem;
   border-top: 1px solid #ffffff70;
-  padding: 2rem 0;
+  padding: 2rem 0 calc(4.25rem + env(safe-area-inset-bottom, 0px));
 }
 .story-end nav {
   gap: clamp(1rem, 3vw, 3.5rem);
