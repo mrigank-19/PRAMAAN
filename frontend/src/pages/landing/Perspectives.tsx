@@ -94,6 +94,15 @@ export default function Perspectives({ onLearnMore }: { onLearnMore: () => void 
     return () => window.clearTimeout(t);
   }, [active, cycle, reduce]);
 
+  useEffect(() => {
+    function openLenders() {
+      if (location.hash === "#lenders") select(1);
+    }
+    openLenders();
+    window.addEventListener("hashchange", openLenders);
+    return () => window.removeEventListener("hashchange", openLenders);
+  }, []);
+
   function select(i: number) {
     setActive(i);
     setCycle((c) => c + 1);
@@ -101,7 +110,7 @@ export default function Perspectives({ onLearnMore }: { onLearnMore: () => void 
 
   return (
     <section id="perspectives" className="bg-canvas text-white py-20 sm:py-28 px-4 sm:px-6 border-t border-line-dark relative z-10">
-      <div className="max-w-6xl mx-auto">
+      <div id="lenders" className="max-w-6xl mx-auto">
         <Reveal className="text-center max-w-3xl mx-auto mb-12">
           <p className="font-mono text-xs uppercase tracking-widest text-lime mb-3">Verifiable infrastructure</p>
           <h2 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight mb-8">
