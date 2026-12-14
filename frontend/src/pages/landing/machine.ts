@@ -410,6 +410,7 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     2,
   );
 
+  const tray = canvas.parentElement!;
   function draw(t: number) {
     const travel = tau * 44 * Math.min(4, (t * 4) / 7.85);
     shafts.forEach((roll) => {
@@ -431,7 +432,7 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     // Clear the preceding passport, bind behind the opaque press, then eject once.
     const x = t < 3 ? 1298 + (370 - camera.left) * ramp(t, 0.85, 2.15) : 905 + 393 * ramp(t, 6.4, 8.08);
     const bind = t < 3 ? 1 : ramp(t, 5.05, 6.35);
-    book.visible = shadow.visible = t < 2.2 || bind > 0;
+    book.visible = shadow.visible = !tray.hasAttribute("data-lifted") && (t < 2.2 || bind > 0);
     book.scale.set(1, Math.max(0.01, bind), 1);
     book.position.y = 19 + 42 * bind;
     book.rotation.x = 0.235 * bind;
@@ -481,6 +482,7 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     schedule();
   });
   resize();
+  tray.addEventListener("passport-transfer", resize);
   bounds.observe(canvas);
   view.observe(canvas);
   document.addEventListener("visibilitychange", schedule);
@@ -492,6 +494,7 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     dispose() {
       cancelAnimationFrame(frame);
       view.disconnect();
+      tray.removeEventListener("passport-transfer", resize);
       bounds.disconnect();
       document.removeEventListener("visibilitychange", schedule);
       const materials = new Set<T.Material>();

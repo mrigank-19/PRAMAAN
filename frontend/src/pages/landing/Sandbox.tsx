@@ -70,7 +70,7 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
             aria-modal="true"
             aria-labelledby="sandbox-title"
             data-testid="sandbox"
-            className="relative w-full max-w-lg bg-canvas text-white rounded-3xl border border-line-dark p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="relative w-full max-w-lg paper-dark bg-canvas text-white rounded-3xl border border-line-dark p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -86,24 +86,24 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
             >
               ×
             </button>
-            <span className="inline-block px-3 py-1 rounded-lg bg-lime/15 text-lime font-mono text-xs font-semibold mb-4">LIVE DEMO</span>
-            <h3 id="sandbox-title" className="font-display text-2xl font-extrabold tracking-tight mb-2">
-              Try to cheat PRAMAAN
+            <span className="inline-block px-3 py-1 rounded-lg bg-lime/15 text-lime tabular-nums text-sm font-semibold mb-4">Live demo</span>
+            <h3 id="sandbox-title" className="text-3xl font-extrabold mb-2">
+              Test the passport checks
             </h3>
-            <p className="text-sm text-white/60 mb-6">
+            <p className="text-base text-white/80 mb-6">
               Inject fake signals into a demo business and watch the checks respond. Nothing here touches real data.
             </p>
 
-            <div className="grid grid-cols-2 gap-3 mb-6 font-mono">
+            <div className="grid sm:grid-cols-2 gap-3 mb-6 tabular-nums">
               <div className="p-4 rounded-2xl bg-ink-dark border border-line-dark">
-                <span className="text-[10px] text-white/50 block mb-1">PASSPORT</span>
+                <span className="text-sm text-white/75 block mb-1">Passport</span>
                 <span className={`text-sm font-bold ${s.passportTone}`} data-testid="sandbox-passport">
                   {s.passport}
                 </span>
               </div>
               <div className="p-4 rounded-2xl bg-ink-dark border border-line-dark">
-                <span className="text-[10px] text-white/50 block mb-1">STATUS</span>
-                <span className={`text-xs font-bold ${s.statusTone}`} data-testid="sandbox-status">
+                <span className="text-sm text-white/75 block mb-1">Status</span>
+                <span className={`text-sm font-bold ${s.statusTone}`} data-testid="sandbox-status">
                   {s.status}
                 </span>
               </div>
@@ -116,7 +116,7 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
                 className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-bad/10 border border-bad/30 hover:bg-bad/20 text-left transition-colors"
               >
                 <span>1. Inject a circular payment loop</span>
-                <span className="font-mono text-xs text-bad">Run →</span>
+                <span className="tabular-nums text-sm shrink-0 text-bad">Run →</span>
               </button>
               <button
                 type="button"
@@ -124,7 +124,7 @@ export default function Sandbox({ open, onClose }: { open: boolean; onClose: () 
                 className="w-full flex items-center justify-between gap-3 p-3.5 rounded-xl bg-warn/10 border border-warn/30 hover:bg-warn/20 text-left transition-colors"
               >
                 <span>2. Inject a fake invoice (no e-Way bill or GST)</span>
-                <span className="font-mono text-xs text-warn">Run →</span>
+                <span className="tabular-nums text-sm shrink-0 text-warn">Run →</span>
               </button>
               <button
                 type="button"

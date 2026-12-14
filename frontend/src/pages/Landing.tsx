@@ -1,55 +1,52 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Navbar from "./landing/Navbar";
-import StartProfile from "./landing/StartProfile";
 import Hero from "./landing/Hero";
-import Perspectives from "./landing/Perspectives";
-import FeatureGrid from "./landing/FeatureGrid";
-import Workflow from "./landing/Workflow";
-import Protection from "./landing/Protection";
+import Inside from "./landing/Inside";
+import LenderPreview from "./landing/LenderPreview";
 import Closing from "./landing/Closing";
 import Sandbox from "./landing/Sandbox";
 import { ToastProvider } from "./landing/shared";
+import "@fontsource-variable/dm-sans";
+import "./landing/paperwork.css";
+import "./landing/passport.css";
+import "./landing/story.css";
 
-/** Public landing page (new PRAMAAN design). */
 export default function Landing() {
   const [sandboxOpen, setSandboxOpen] = useState(false);
-  const openSandbox = useCallback(() => setSandboxOpen(true), []);
-  const closeSandbox = useCallback(() => setSandboxOpen(false), []);
 
-  // The rest of the app still uses a dark page background; use the light one only while this page is shown.
   useEffect(() => {
     const prevBg = document.body.style.background;
     const prevTitle = document.title;
-    const prevScroll = document.documentElement.style.scrollBehavior;
-    document.body.style.background = "#F6F6F3";
-    document.documentElement.style.scrollBehavior = "smooth";
-    document.title = "PRAMAAN — Verifiable Credit Passport for MSMEs";
+    const root = document.documentElement;
+    const prevScroll = root.style.scrollBehavior;
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      root.style.scrollBehavior = media.matches ? "auto" : "smooth";
+    };
+    media.addEventListener("change", update);
+    update();
+    document.body.style.background = "#e4f2ee";
+    document.title = "PRAMAAN — Business passport for MSMEs";
     return () => {
+      media.removeEventListener("change", update);
       document.body.style.background = prevBg;
       document.title = prevTitle;
-      document.documentElement.style.scrollBehavior = prevScroll;
+      root.style.scrollBehavior = prevScroll;
     };
   }, []);
 
-  const scrollToHow = useCallback(() => {
-    document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" });
-  }, []);
-
   return (
-    <ToastProvider>
-      <div className="pm-root min-h-screen overflow-x-hidden" data-testid="landing">
+    <div className="pm-root paper-landing min-h-screen overflow-x-clip" data-testid="landing">
+      <ToastProvider>
         <Navbar />
         <main>
-          <Hero onSandbox={openSandbox} />
-          <StartProfile />
-          <Perspectives onLearnMore={scrollToHow} />
-          <FeatureGrid />
-          <Workflow />
-          <Protection />
-          <Closing onSandbox={openSandbox} />
+          <Hero />
+          <Inside />
+          <LenderPreview />
+          <Closing onSandbox={() => setSandboxOpen(true)} />
         </main>
-        <Sandbox open={sandboxOpen} onClose={closeSandbox} />
-      </div>
-    </ToastProvider>
+        <Sandbox open={sandboxOpen} onClose={() => setSandboxOpen(false)} />
+      </ToastProvider>
+    </div>
   );
 }
