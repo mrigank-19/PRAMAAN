@@ -3,7 +3,7 @@ import * as T from "three";
 // Position, height above the paper and twist of the woven strip, in CSS pixels and radians.
 export type Knot = [number, number, number, number];
 const steps = 80;
-const columns = 10;
+const columns = 14;
 
 // Sweep a gently cupped cross section along a cubic path. A changing roll
 // exposes the shaded underside at the two folds in the bookmark.
@@ -31,10 +31,16 @@ export function satin(scene: T.Scene) {
         vec3 light = normalize(vec3(-.46,.60,.67));
         float sheen = pow(max(dot(n,normalize(light+vec3(0.,0.,1.))),0.),12.);
         float edge = min(fabric.x,1.-fabric.x);
-        float threads = .038*cos(64.*fabric.x+4.*fabric.y)*sin(4.*fabric.y);
+        // Suppress weave frequencies that would shimmer on a narrow fold.
+        float warp=78.*fabric.x+1.7*fabric.y;
+        float weft=3.8*fabric.y-13.*fabric.x;
+        float threads=.052*cos(warp)*(1.-smoothstep(2.,6.,fwidth(warp)))+
+                      .043*sin(weft)*(1.-smoothstep(2.,6.,fwidth(weft)));
         float satin = .27 + .92*max(0.,dot(n,light)) + threads;
-        vec3 orange = vec3(1.08,.134,.006)*satin;
-        orange += vec3(.54,.25,.068)*sheen;
+        // #F56818 in linear RGB. A wider satin reflection sits over the weave.
+        vec3 orange = vec3(.913,.138,.009)*satin;
+        orange+=vec3(.145,.048,.007)*pow(1.-abs(n.x),5.);
+        orange += vec3(.42,.16,.039)*sheen;
         orange *= .54 + .46*smoothstep(.0,.065,edge);
         orange += vec3(.52,.29,.105)*(1.-smoothstep(.0,.047,abs(edge-.062)));
         gl_FragColor=vec4(orange,1.);
@@ -73,8 +79,9 @@ export function satin(scene: T.Scene) {
       length += (3 * magnitude * curves) / steps;
       for (let col = 0; col <= columns; col++) {
         const s = col / columns - 0.5;
-        const offset = width * s * Math.cos(point.w);
-        const rise = width * (s * Math.sin(point.w) - s * s * 0.34);
+        const roll = point.w + 0.09 * Math.sin((length / width) * 1.55);
+        const offset = width * s * Math.cos(roll);
+        const rise = width * (s * Math.sin(roll) - s * s * 0.4);
         const i = row * (columns + 1) + col;
         position.setXYZ(
           i,

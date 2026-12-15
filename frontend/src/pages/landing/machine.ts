@@ -118,7 +118,11 @@ export function createMachine(
   for (let i = 0; i < railUV.count; i++) railUV.setX(i, railUV.getX(i) - 85 / WIDTH);
   mesh(box(1320, 36, 310, 10), navy, 764, -43, 0);
   // A bright strip and a dark card are reflected in each brushed-steel shaft.
+  // Each travelling sheet softens the roller reflections below it. The
+  // third component controls how much light reaches the metal.
+  const contacts = Array.from({ length: 6 }, () => new T.Vector3());
   const metallic = new T.ShaderMaterial({
+    uniforms: { contacts: { value: contacts } },
     vertexShader: `
       varying vec3 n;
       varying vec3 p;
@@ -133,6 +137,7 @@ export function createMachine(
       varying vec3 n;
       varying vec3 p;
       varying vec3 world;
+      uniform vec3 contacts[6];
 
       void main() {
         float x=normalize(n).x;
@@ -145,7 +150,15 @@ export function createMachine(
         vec2 delta=vec2(world.x-1288.-.19*world.z,world.z-8.);
         vec2 edge=abs(delta)-vec2(85.,112.);
         float shadow=1.-smoothstep(-8.,30.,max(edge.x,edge.y));
-        gl_FragColor=vec4(v*tint*(1.-.71*shadow),1.);
+        float shade = .71 * shadow;
+        if(world.x<1120.){
+          for(int i=0;i<6;i++){
+            vec3 page=contacts[i];
+            vec2 d=abs(world.xz-vec2(page.x,4.))-vec2(page.y,77.);
+            shade=max(shade,page.z*(1.-smoothstep(-12.,24.,max(d.x,d.y))));
+          }
+        }
+        gl_FragColor=vec4(v*tint*(1.-shade),1.);
         #include <colorspace_fragment>
       }`,
   });
@@ -355,10 +368,16 @@ export function createMachine(
     const pos = paper.geometry.attributes.position;
     const pt = new T.Vector3();
     return (t: number) => {
-      const feed = ramp(t, 1 + i * 0.59, arrival);
+      // Ease into the pinch point, then carry the paper through the arch
+      // at belt speed instead of braking to a stop in the window.
+      const start = 1 + i * 0.59;
+      const uFeed = T.MathUtils.clamp((t - start) / (arrival - start), 0, 1);
+      const feed = uFeed * uFeed * (2 - uFeed);
       const reset = ramp(t, 5.52 + i * 0.6, 7.45 + i * 0.43);
       const progress = reset > 0 ? -99 + (center + 99) * reset : center + (length - center) * feed;
       const flat = ramp(progress, center + 55, center + 180);
+      const curl = 1 - ramp(feed, 0.8, 0.99);
+      const liftScale = flat * curl;
       for (let row = 0; row <= 36; row++) {
         const u = row / 36;
         const distance = progress + (u - 0.5) * 174;
@@ -369,7 +388,7 @@ export function createMachine(
         for (let col = 0; col <= 10; col++) {
           const across = (col / 10 - 0.5) * 108;
           const wave = (1 - flat) * Math.sin(u * 5 + (tau * t) / 3 + i) * 6;
-          const lift = flat * (9 * Math.sin(7 * u + t * 6) + 11) * (1 - ramp(feed, 0.82, 1));
+          const lift = liftScale * (7 * Math.sin(7 * u + t * 4.8) + 9 + 6 * (across / 54) ** 2);
           pos.setXYZ(
             row * 11 + col,
             pt.x + across * (1 - turn) + wave,
@@ -381,6 +400,8 @@ export function createMachine(
       pos.needsUpdate = true;
       paper.geometry.computeVertexNormals();
       paper.visible = feed < 1 || reset > 0;
+      const mid = 18 * 11 + 5;
+      contacts[i].set(pos.getX(mid) + 4, 85, paper.visible ? 0.56 * flat * (1 - ramp(pos.getY(mid), 27, 100)) : 0);
     };
   });
 
@@ -396,7 +417,8 @@ export function createMachine(
       const load = ramp(t, 6.65, 8.88);
       const advance = ramp(t, 0.25 + i * 0.13, 3.5 - i * 0.25);
       sheet.visible = t < 3.5 - i * 0.25 || load > 0;
-      sheet.position.x = load > 0 ? 295 + (x - 295) * load : x + (942 - x) * advance;
+      sheet.position.x = load > 0 ? 295 + (x - 295) * load : x + (1080 - x) * advance;
+      contacts[i + 3].set(sheet.position.x + 5, 60, sheet.visible ? 0.4 * ramp(sheet.position.x, 300, 520) : 0);
       sheet.position.y = 23 + i * 4 + 60 * (1 - ramp(sheet.position.x, 299, 543));
       for (let n = 0; n < position.count; n++) {
         const u = uv.getX(n),
@@ -409,6 +431,20 @@ export function createMachine(
     };
   });
 
+  let proximity = 0,
+    target = 0;
+  const hover = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+  function approach(event: PointerEvent) {
+    if (!hover.matches || event.pointerType === "touch") return;
+    const x = event.offsetX / canvas.clientWidth,
+      y = event.offsetY / canvas.clientHeight;
+    target = 1 - ramp(Math.hypot(x - 0.44, (y - 0.59) * 0.5), 0.2, 0.58);
+  }
+  function leave() {
+    target = 0;
+  }
+  canvas.addEventListener("pointermove", approach);
+  canvas.addEventListener("pointerleave", leave);
   function draw(t: number) {
     const travel = tau * 44 * Math.min(4, (t * 4) / 7.85);
     shafts.forEach((roll) => {
@@ -419,8 +455,9 @@ export function createMachine(
     });
     drums.forEach((roll, i) => {
       roll.rotation.y = ((i ? -1 : 1) * travel) / 44;
+      roll.position.y = (i ? 1 : -1) * proximity * 2.3;
     });
-    pulse.material.opacity = 0.06 + 0.6 * Math.pow(Math.sin((t * tau * 7) / 9), 4);
+    pulse.material.opacity = 0.06 + proximity * 0.24 + 0.6 * Math.pow(Math.sin((t * tau * 7) / 9), 4);
     queue.forEach((sheet, i) => {
       sheet.position.x = -126 + 10 * Math.sin((t * tau) / 3 + i);
       sheet.rotation.z = 0.1 * Math.sin((t * tau) / 3 + i);
@@ -443,7 +480,11 @@ export function createMachine(
       frame = requestAnimationFrame(animate);
       return;
     }
-    if (previous) elapsed += Math.min(0.25, (now - previous) / 1000);
+    if (previous) {
+      const dt = Math.min(0.25, (now - previous) / 1000);
+      proximity = T.MathUtils.damp(proximity, hover.matches ? target : 0, 7, dt);
+      elapsed += dt * (1 + 0.13 * proximity);
+    }
     previous = now;
     draw(elapsed % 9);
     frame = requestAnimationFrame(animate);
@@ -482,6 +523,8 @@ export function createMachine(
     dispose() {
       cancelAnimationFrame(frame);
       view.disconnect();
+      canvas.removeEventListener("pointermove", approach);
+      canvas.removeEventListener("pointerleave", leave);
       bounds.disconnect();
       document.removeEventListener("visibilitychange", schedule);
       const materials = new Set<T.Material>();

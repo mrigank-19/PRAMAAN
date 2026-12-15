@@ -33,11 +33,37 @@ export default function Ribbon() {
       gsap.registerPlugin(ScrollTrigger);
       const scene = createScene(canvas, cover, spread);
       const pose = { progress: 0 };
+      const hover = matchMedia("(hover:hover) and (pointer:fine)");
+      const effects = { x: 0, y: 0, stamp: 1 };
       let animation: gsap.core.Tween | undefined;
       let scheduled = 0;
       let fits = false;
       function paint() {
-        scene.draw(reduced.matches || fits ? 1 : pose.progress);
+        scene.draw(reduced.matches || fits ? 1 : pose.progress, effects);
+      }
+      function tilt(x: number, y: number) {
+        gsap.to(effects, { x, y, duration: 0.4, ease: "power2.out", overwrite: "auto", onUpdate: paint });
+      }
+      function follow(event: PointerEvent) {
+        if (!hover.matches || event.pointerType === "touch" || reduced.matches || (!fits && pose.progress < 0.94))
+          return;
+        const bounds = reader.getBoundingClientRect();
+        tilt(
+          (2 * (event.clientX - bounds.left)) / bounds.width - 1,
+          (2 * (event.clientY - bounds.top)) / bounds.height - 1,
+        );
+      }
+      function center() {
+        if (!reduced.matches && (effects.x || effects.y)) tilt(0, 0);
+      }
+      function stamp() {
+        updateName();
+        if (!reduced.matches)
+          gsap.fromTo(
+            effects,
+            { stamp: 0 },
+            { stamp: 1, overwrite: "auto", duration: 0.53, ease: "sine.inOut", onUpdate: paint },
+          );
       }
       function updateName() {
         scene.setName(name.textContent || "Meera Foods");
@@ -74,6 +100,8 @@ export default function Ribbon() {
         animation?.scrollTrigger?.kill();
         animation?.kill();
         animation = undefined;
+        gsap.killTweensOf(effects);
+        Object.assign(effects, { x: 0, y: 0, stamp: 1 });
         pose.progress = 0;
         if (!reduced.matches) {
           animation = gsap.to(pose, {
@@ -99,7 +127,9 @@ export default function Ribbon() {
         paint();
       }
       const resize = new ResizeObserver(schedule);
-      const changes = new MutationObserver(updateName);
+      const changes = new MutationObserver(stamp);
+      reader.addEventListener("pointermove", follow);
+      reader.addEventListener("pointerleave", center);
       cleanup = () => {
         cancelAnimationFrame(scheduled);
         changes.disconnect();
@@ -107,6 +137,9 @@ export default function Ribbon() {
         reduced.removeEventListener("change", setMotion);
         animation?.scrollTrigger?.kill();
         animation?.kill();
+        gsap.killTweensOf(effects);
+        reader.removeEventListener("pointermove", follow);
+        reader.removeEventListener("pointerleave", center);
         scene.dispose();
       };
       measure();

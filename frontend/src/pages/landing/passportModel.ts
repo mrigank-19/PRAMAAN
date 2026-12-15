@@ -58,16 +58,34 @@ function passport(cover: T.Texture, print: T.Texture, onTray = false) {
   const leather = onTray
     ? new T.MeshLambertMaterial({ map: cover, emissiveMap: cover, emissive: 0xffffff, emissiveIntensity: 0.18 })
     : new T.MeshStandardMaterial({ map: cover, roughness: 0.68, metalness: 0.04 });
+  if (!onTray) {
+    leather.bumpMap = cover;
+    leather.bumpScale = 0.45;
+  }
   // Enlarge the stamped mark without stretching the stitching around the perimeter.
   leather.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <map_fragment>",
-      `
+    shader.vertexShader =
+      "varying vec3 coverNormal;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\ncoverNormal = normalMatrix * normal;",
+      );
+    shader.fragmentShader =
+      "varying vec3 coverNormal;\n" +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        `
       vec2 stamp=vMapUv-vec2(.542,.619);
       float rim=smoothstep(.155,.36,length(stamp));
-      diffuseColor*=texture2D(map,vMapUv-.265*(1.-rim)*stamp);
+      vec4 grain=texture2D(map,vMapUv-.265*(1.-rim)*stamp);
+      float foil=smoothstep(.07,.28,grain.r-grain.b);
+      float reflection=stamp.x+.42*stamp.y-.27*coverNormal.y-.18*coverNormal.x+.2;
+      float glint=exp(-240.*reflection*reflection);
+      grain.rgb*=mix(1.08,.97,foil);
+      grain.rgb+=vec3(.54,.38,.16)*glint*foil;
+      diffuseColor*=grain;
     `,
-    );
+      );
   };
   const binding = new T.MeshStandardMaterial({ color: 0x043934, roughness: 0.5 });
   const paper = onTray
@@ -79,6 +97,14 @@ function passport(cover: T.Texture, print: T.Texture, onTray = false) {
     emissive: 0xffffff,
     emissiveIntensity: 0.08,
   });
+  // Ambient occlusion along the inner fold of the printed spread.
+  if (!onTray)
+    page.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        "#include <map_fragment>\ndiffuseColor.rgb*=1.-.24*exp(-52.*abs(vMapUv.y-.5143));",
+      );
+    };
   const pivot = new T.Group();
   const book = new T.Group();
   const lid = new T.Group();
@@ -137,34 +163,57 @@ export function createTrayPassport(
     const geometry = new T.PlaneGeometry(1, 1, segments, 1);
     const position = geometry.attributes.position as T.BufferAttribute;
     position.setUsage(T.DynamicDrawUsage);
+    const shade = new T.BufferAttribute(new Float32Array(position.count * 3), 3);
+    geometry.setAttribute("color", shade);
     const leaf = new T.Mesh(
       geometry,
-      new T.MeshLambertMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.17 }),
+      new T.MeshLambertMaterial({
+        map,
+        vertexColors: true,
+        emissiveMap: map,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.17,
+      }),
     );
     const back = new T.Mesh(geometry, blank);
     back.frustumCulled = false;
     leaf.add(back);
     leaf.frustumCulled = false;
     book.add(leaf);
-    let previous = -1;
+    let previous = -1,
+      previousShadow = -1;
     return (t: number) => {
       const progress = T.MathUtils.smoothstep(t, arrival + 0.07, arrival + 1);
-      if (progress === previous) return;
+      // The next leaf casts a moving shadow, broad while lifted and
+      // narrow as its free edge settles against this sheet.
+      const next = records[index + 1];
+      const cast = next
+        ? T.MathUtils.smoothstep(t, next.arrival + 0.07, next.arrival + 1)
+        : T.MathUtils.smoothstep(t, 7.39, 8.65);
+      if (progress === previous && cast === previousShadow) return;
+      previousShadow = cast;
       previous = progress;
       leaf.visible = progress > 0;
       if (!leaf.visible) return;
+      const reach = 1 - Math.cos(Math.PI * cast);
+      const arc = Math.sin(Math.PI * progress);
       let across = 0;
       let height = 0.6 + index * 1.6;
       for (let col = 0; col <= segments; col++) {
         if (col > 0) {
-          const bend = ((col - 0.5) / segments - 0.5) * 1.1 * Math.sin(Math.PI * progress);
+          const bend = ((col - 0.5) / segments - 0.5) * 1.1 * arc;
           const angle = Math.PI * (1 - progress) + bend;
           across += (Math.cos(angle) * (depth - 23)) / segments;
           height += (Math.sin(angle) * (depth - 23)) / segments;
         }
+        const u = col / segments;
+        const light = 1 - 0.24 * Math.exp(-12 * u) - 0.33 * T.MathUtils.smoothstep(reach - u, 0.66, 1.1);
+        shade.setXYZ(col, light, light, light);
+        shade.setXYZ(col + segments + 1, light, light, light);
         position.setXYZ(col, width / 2 - 18, -across, height);
         position.setXYZ(col + segments + 1, 18 - width / 2, -across, height);
       }
+      shade.needsUpdate = true;
       position.needsUpdate = true;
       geometry.computeVertexNormals();
     };
@@ -188,11 +237,27 @@ function emboss(lid: T.Group) {
   const map = new T.CanvasTexture(surface);
   map.colorSpace = T.SRGBColorSpace;
   const letters = new T.Mesh(new T.PlaneGeometry(480, 295), new T.MeshBasicMaterial({ map, transparent: true }));
+  const sweep = { value: 1 };
+  letters.material.onBeforeCompile = (shader) => {
+    shader.uniforms.sweep = sweep;
+    shader.fragmentShader =
+      "uniform float sweep;\n" +
+      shader.fragmentShader.replace(
+        "#include <map_fragment>",
+        "#include <map_fragment>\nfloat d=vMapUv.x-.22*vMapUv.y+.4-1.8*sweep;\ndiffuseColor.rgb+=vec3(.9,.7,.35)*exp(-48.*d*d);",
+      );
+  };
   letters.rotation.z = -Math.PI / 2;
   letters.position.set(-136, -depth * 0.54, 20);
   lid.add(letters);
   return {
     map,
+    stamp(progress: number) {
+      sweep.value = progress;
+      const press = Math.sin(Math.PI * progress);
+      letters.position.z = 20 - 1.1 * press;
+      letters.scale.setScalar(1 - 0.024 * press);
+    },
     set(name: string) {
       ctx.clearRect(0, 0, surface.width, surface.height);
       ctx.textAlign = "center";
@@ -216,6 +281,11 @@ function emboss(lid: T.Group) {
       gold.addColorStop(0, "#edaa47");
       gold.addColorStop(0.48, "#fff1a6");
       gold.addColorStop(1, "#e7a741");
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#88521b";
+      rows.forEach((row, i) => ctx.strokeText(row, 512, 218 + (i - (rows.length - 1) / 2) * size * 1.24, 995));
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
       ctx.fillStyle = gold;
       rows.forEach((row, i) => ctx.fillText(row, 512, 215 + (i - (rows.length - 1) / 2) * size * 1.24, 995));
       map.needsUpdate = true;
@@ -332,8 +402,8 @@ export function createScene(canvas: HTMLCanvasElement, cover: HTMLImageElement, 
             [channel, by + 8, 6, 0.16],
             [channel + bend * 0.26, by + slack * 0.7, 19, 0.73],
             [channel, by + slack * 1.28, 17, 0.99],
-            [channel - bend * 0.34, by + slack * 2, 6, 0.14],
-            [channel - bend, dy - slack, 15, -0.15],
+            [channel - bend * 0.34, by + slack * 2, 6, 0.59],
+            [channel - bend, dy - slack, 15, -0.62],
             [channel - bend * 0.5, dy, 10, -1.08],
             [channel - bend * 0.24, dy + slack * 0.54, 4, -0.59],
             [dx - slack * 0.4, dy + slack * 0.78, 6, 0.15],
@@ -343,14 +413,16 @@ export function createScene(canvas: HTMLCanvasElement, cover: HTMLImageElement, 
     );
   }
 
-  function draw(progress: number) {
+  function draw(progress: number, effects: { x: number; y: number; stamp: number }) {
+    label.stamp(effects.stamp);
     const { reader, board, width: w, mobile } = layout;
     const turn = T.MathUtils.smoothstep(progress, 0.055, 0.37);
     const open = T.MathUtils.smoothstep(progress, 0.41, 0.94);
     const settle = T.MathUtils.smoothstep(open, 0.64, 1);
     const tilt = 0.12 + 0.24 * turn + 0.51 * T.MathUtils.smoothstep(open, 0.03, 0.62);
 
-    pivot.rotation.set(-tilt, 0, (Math.PI / 2) * (1 - turn));
+    const hover = T.MathUtils.smoothstep(progress, 0.94, 1);
+    pivot.rotation.set(-tilt + effects.y * hover * 0.033, -effects.x * hover * 0.064, (Math.PI / 2) * (1 - turn));
     // Center the spread on the projected edges, including the point where
     // the raised lid crosses the spine and starts extending above it.
     const tip = -Math.cos(tilt + Math.PI * open);
@@ -392,8 +464,8 @@ export function createScene(canvas: HTMLCanvasElement, cover: HTMLImageElement, 
       lead(
         [
           [outX, outY, 5, 0],
-          [outX + radius * 0.56, outY + radius * 1.53, 18, 0.39],
-          [outX + radius * 0.78, cy - radius * 1.83, 14, 0.45],
+          [outX + radius * 0.56, outY + radius * 1.53, 18, -0.28],
+          [outX + radius * 0.78, cy - radius * 1.83, 14, 1.09],
           [cx, cy, 2, 1.29],
         ],
         ribbonWidth,
@@ -432,8 +504,8 @@ export function createScene(canvas: HTMLCanvasElement, cover: HTMLImageElement, 
       bridge(
         [
           [baseX, baseY, 1, 0.45],
-          [baseX - radius, under, 16, 1.04],
-          [tx + 15, ty - radius * 2, 8, 0.09],
+          [baseX - radius * 2, under + radius * 3, 16, 0.84],
+          [tx - radius * 0.9, ty - radius * 0.55, 8, -0.28],
           [tx, ty, 3, 0.51],
         ],
         ribbonWidth,
