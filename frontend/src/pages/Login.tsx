@@ -1,3 +1,4 @@
+import { EnvelopeClosedIcon, LockClosedIcon, ChevronDownIcon, BackpackIcon } from "@radix-ui/react-icons";
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../lib/auth";
@@ -39,26 +40,40 @@ export default function Login() {
 
   return (
     <AuthLayout
-      title="Log in"
-      subtitle="Welcome back. Pick up where you left off."
+      title="Welcome back"
+      subtitle="Log in to your business passport."
       footer={
         <>
-          New to PRAMAAN?{" "}
-          <Link to="/signup" className="font-semibold text-ink underline underline-offset-4">
-            Create an account
-          </Link>
+          New to PRAMAAN? <Link to="/signup">Create an account</Link>
         </>
       }
     >
       <form onSubmit={handleSubmit}>
         {idleNotice && (
-          <p role="status" className="mb-4 px-4 py-3 rounded-xl bg-warn/10 border border-warn/30 text-sm" data-testid="idle-notice">
+          <p
+            role="status"
+            className="mb-4 px-4 py-3 rounded-xl bg-warn/10 border border-warn/30 text-sm"
+            data-testid="idle-notice"
+          >
             You were signed out after 15 minutes of inactivity. Please log in again.
           </p>
         )}
         <FormError message={error} />
-        <Field id="email" label="Email address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         <Field
+          icon={<EnvelopeClosedIcon />}
+          placeholder="you@company.com"
+          required
+          id="email"
+          label="Email address"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+        />
+        <Field
+          icon={<LockClosedIcon />}
+          required
+          placeholder="Enter your password"
           id="password"
           label="Password"
           type="password"
@@ -72,25 +87,30 @@ export default function Login() {
         </PrimaryButton>
       </form>
 
-      <div className="mt-7 pt-6 border-t border-line">
-        <p className="font-mono text-[10px] uppercase tracking-widest text-muted mb-3">Demo accounts • password demo1234</p>
-        <div className="flex flex-wrap gap-2">
-          {DEMO_ACCOUNTS.map((a) => (
-            <button
-              key={a}
-              type="button"
-              onClick={() => {
-                setEmail(a);
-                setPassword("demo1234");
-                setError("");
-              }}
-              className="px-3 py-1.5 rounded-lg bg-section border border-line hover:border-ink font-mono text-[11px] text-ink transition-colors"
-            >
-              {a}
-            </button>
-          ))}
-        </div>
-      </div>
+      <details className="demo-accounts">
+        <summary>
+          <BackpackIcon aria-hidden />
+          Use a demo account
+          <ChevronDownIcon aria-hidden />
+        </summary>
+        <p>Choose a sample business to fill in both fields.</p>
+        {DEMO_ACCOUNTS.map((a) => (
+          <button
+            key={a}
+            type="button"
+            onClick={(e) => {
+              setEmail(a);
+              setPassword("demo1234");
+              setError("");
+              const details = e.currentTarget.closest("details");
+              if (details) details.open = false;
+              details?.querySelector("summary")?.focus();
+            }}
+          >
+            {a}
+          </button>
+        ))}
+      </details>
     </AuthLayout>
   );
 }

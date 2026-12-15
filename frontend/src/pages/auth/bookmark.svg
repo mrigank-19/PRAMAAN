@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 204" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="satin">
+      <stop stop-color="#fa6217"/>
+      <stop offset=".68" stop-color="#ff9a41"/>
+      <stop offset=".75" stop-color="#f76a13"/>
+      <stop offset=".81" stop-color="#b53704"/>
+      <stop offset=".87" stop-color="#ff6e12"/>
+      <stop offset=".95" stop-color="#ffad4c"/>
+      <stop offset="1" stop-color="#ae3404"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".3" y2="1">
+      <stop stop-color="#7b2200"/>
+      <stop offset=".5" stop-color="#d84904"/>
+      <stop offset=".92" stop-color="#ff9c34"/>
+      <stop offset="1" stop-color="#ff7e1d"/>
+    </linearGradient>
+  </defs>
+  <g stroke="#f07829" stroke-width="1.2">
+    <path fill="url(#fold)" d="M1100 30 Q1084 180 1003 178 C920 176 949 65 851 79 L851 104 C931 91 916 201 1000 201 Q1107 211 1132 36Z"/>
+    <path fill="url(#satin)" d="M0 159 C530 269 720 87 856 79 Q902 72 930 123 Q896 88 854 105 C701 126 504 292 0 182Z"/>
+  </g>
+</svg>

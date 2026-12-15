@@ -1,3 +1,4 @@
+import PaperFilter from "./PaperFilter";
 import { useEffect, useRef, useState } from "react";
 import { loadPassportArt } from "./passportArt";
 
@@ -46,29 +47,7 @@ function PaperworkMachine() {
       className="paper-scene"
       aria-label="Bank statements, GST filings and invoices enter the rollers and emerge as one business passport."
     >
-      {/* Use the same finish on the static and animated versions, including
-          the projected texture. Mask cool tones to preserve paper and orange. */}
-      <svg width="0" height="0" aria-hidden="true" className="absolute">
-        <defs>
-          <filter id="paper-teal" colorInterpolationFilters="sRGB" x="0%" y="0%" width="100%" height="100%">
-            <feColorMatrix
-              in="SourceGraphic"
-              values=".632 .55 -.17 0 0
-                     -.011 .55 .46 0 0
-                      .041 .55 .40 0 0
-                      0 0 0 1 0"
-              result="teal"
-            />
-            <feColorMatrix
-              in="SourceGraphic"
-              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -12 0 12 0 0"
-              result="cool"
-            />
-            <feComposite in="teal" in2="cool" operator="in" />
-            <feComposite in2="SourceGraphic" operator="over" />
-          </filter>
-        </defs>
-      </svg>
+      <PaperFilter />
       <div className="paper-art">
         <img ref={poster} src="/paperwork.webp" alt="" width="1487" height="604" />
         <canvas ref={surface} aria-hidden="true" data-ready={ready} />
