@@ -1,16 +1,12 @@
 import { useState } from "react";
-import { ResetIcon } from "@radix-ui/react-icons";
+import { LockClosedIcon } from "@radix-ui/react-icons";
+import { motion, useReducedMotion } from "framer-motion";
 import loom from "./art/loom.webp";
-
-const records = [
-  { title: "Cash flow", label: "Annual inflows", value: "₹48.2L" },
-  { title: "GST filings", label: "GST filings", value: "12 of 12" },
-  { title: "Invoices", label: "Invoices", value: "148" },
-];
-const initial = records.map(() => true);
+import { records } from "./sampleRecords";
 
 export default function LenderPreview() {
-  const [visible, setVisible] = useState(initial);
+  const [visible, setVisible] = useState(() => records.map(() => true));
+  const reduced = useReducedMotion();
   return (
     <section className="lender-section" id="lenders" aria-labelledby="lender-title">
       <div className="lender-frame">
@@ -30,21 +26,28 @@ export default function LenderPreview() {
                 {records.map(
                   ({ label, value }, i) =>
                     visible[i] && (
-                      <div className="report-line" key={label}>
+                      <motion.div
+                        layout={reduced ? false : "position"}
+                        transition={{ duration: 0.25 }}
+                        className="report-line"
+                        key={label}
+                      >
                         {label}
                         <strong>{value}</strong>
-                      </div>
+                      </motion.div>
                     ),
                 )}
                 {!visible.some(Boolean) && <p>No financial records shared.</p>}
               </div>
             </div>
-            {visible[0] && (
+            {visible[0] ? (
               <div className="report-chart" role="img" aria-label="Sample monthly inflows trend upward">
-                {[26, 43, 65, 61, 84, 97].map((h) => (
-                  <i key={h} style={{ height: h + "%" }} />
+                {[26, 43, 65, 61, 84, 97].map((h, index) => (
+                  <i key={h} style={{ height: h + "%", animationDelay: index * 35 + "ms" }} />
                 ))}
               </div>
+            ) : (
+              <div aria-hidden className="report-chart-space" />
             )}
           </div>
         </div>
@@ -66,12 +69,11 @@ export default function LenderPreview() {
               <span aria-hidden="true" />
             </button>
           ))}
-          <div className="report-options">
-            <span>Demo only. Nothing is sent.</span>
-            <button type="button" className="reset-preview" onClick={() => setVisible(initial)}>
-              Reset demo <ResetIcon aria-hidden />
-            </button>
-          </div>
+          <p className="privacy-title">
+            <LockClosedIcon aria-hidden />
+            Your data. Your decision.
+          </p>
+          <p className="privacy-detail">Preview what lenders see before you share.</p>
         </div>
       </div>
     </section>

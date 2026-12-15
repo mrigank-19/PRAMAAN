@@ -1,16 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Layout } from "./passportModel";
-import coverUrl from "./art/leather.webp";
-import spreadUrl from "./art/spread.webp";
+import { loadPassportArt } from "./passportArt";
 
-function loadArt(src: string) {
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(() => image);
-}
-
-// All three instances and the fabric share a camera. Layout is read only
-// when the DOM changes, so scrubbing does not force layout on every frame.
+// Measure only on layout changes, keeping DOM reads out of scroll frames.
 export default function Ribbon() {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
@@ -31,22 +23,47 @@ export default function Ribbon() {
       story.removeAttribute("data-scene");
     }
     async function init() {
-      const [{ createScene }, { gsap }, { ScrollTrigger }, cover, spread] = await Promise.all([
+      const [{ createScene }, { gsap }, { ScrollTrigger }, [cover, spread]] = await Promise.all([
         import("./passportModel"),
         import("gsap"),
         import("gsap/ScrollTrigger"),
-        loadArt(coverUrl),
-        loadArt(spreadUrl),
+        loadPassportArt(),
       ]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);
       const scene = createScene(canvas, cover, spread);
       const pose = { progress: 0 };
+      const hover = matchMedia("(hover:hover) and (pointer:fine)");
+      const effects = { x: 0, y: 0, stamp: 1 };
       let animation: gsap.core.Tween | undefined;
       let scheduled = 0;
       let fits = false;
       function paint() {
-        scene.draw(reduced.matches || fits ? 1 : pose.progress);
+        scene.draw(reduced.matches || fits ? 1 : pose.progress, effects);
+      }
+      function tilt(x: number, y: number) {
+        gsap.to(effects, { x, y, duration: 0.4, ease: "power2.out", overwrite: "auto", onUpdate: paint });
+      }
+      function follow(event: PointerEvent) {
+        if (!hover.matches || event.pointerType === "touch" || reduced.matches || (!fits && pose.progress < 0.94))
+          return;
+        const bounds = reader.getBoundingClientRect();
+        tilt(
+          (2 * (event.clientX - bounds.left)) / bounds.width - 1,
+          (2 * (event.clientY - bounds.top)) / bounds.height - 1,
+        );
+      }
+      function center() {
+        if (!reduced.matches && (effects.x || effects.y)) tilt(0, 0);
+      }
+      function stamp() {
+        updateName();
+        if (!reduced.matches)
+          gsap.fromTo(
+            effects,
+            { stamp: 0 },
+            { stamp: 1, overwrite: "auto", duration: 0.53, ease: "sine.inOut", onUpdate: paint },
+          );
       }
       function updateName() {
         scene.setName(name.textContent || "Meera Foods");
@@ -83,6 +100,8 @@ export default function Ribbon() {
         animation?.scrollTrigger?.kill();
         animation?.kill();
         animation = undefined;
+        gsap.killTweensOf(effects);
+        Object.assign(effects, { x: 0, y: 0, stamp: 1 });
         pose.progress = 0;
         if (!reduced.matches) {
           animation = gsap.to(pose, {
@@ -108,7 +127,9 @@ export default function Ribbon() {
         paint();
       }
       const resize = new ResizeObserver(schedule);
-      const changes = new MutationObserver(updateName);
+      const changes = new MutationObserver(stamp);
+      reader.addEventListener("pointermove", follow);
+      reader.addEventListener("pointerleave", center);
       cleanup = () => {
         cancelAnimationFrame(scheduled);
         changes.disconnect();
@@ -116,6 +137,9 @@ export default function Ribbon() {
         reduced.removeEventListener("change", setMotion);
         animation?.scrollTrigger?.kill();
         animation?.kill();
+        gsap.killTweensOf(effects);
+        reader.removeEventListener("pointermove", follow);
+        reader.removeEventListener("pointerleave", center);
         scene.dispose();
       };
       measure();

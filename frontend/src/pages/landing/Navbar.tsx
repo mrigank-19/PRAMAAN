@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
+import { isAuthenticated } from "../../lib/auth";
 import { Cross1Icon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 
 export default function Navbar() {
+  const signedIn = isAuthenticated();
   const [open, setOpen] = useState(false);
   return (
     <header
@@ -22,9 +25,9 @@ export default function Navbar() {
         <a href="#personalise">Customers</a>
         <a href="#resources">Resources</a>
       </nav>
-      <a className="paper-login" href="#how-it-works">
-        Try the demo
-      </a>
+      <Link className="account-link" to={signedIn ? "/dashboard" : "/login"}>
+        {signedIn ? "Dashboard" : "Log in"}
+      </Link>
       <button
         className="paper-menu"
         aria-expanded={open}

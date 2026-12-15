@@ -115,25 +115,6 @@
 .paper-scene canvas[data-ready="true"] {
   opacity: 1;
 }
-.paper-scene .paper-control {
-  position: absolute;
-  right: 2%;
-  top: 2%;
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #fff9;
-  color: var(--teal);
-}
-.paper-control svg {
-  width: 21px;
-  height: 21px;
-}
-.paper-control:hover {
-  background: white;
-}
 @media (max-width: 740px) {
   .paper-nav nav[data-open="true"] {
     display: flex;
@@ -151,10 +132,6 @@
   }
   .paper-nav nav a {
     padding: 12px;
-  }
-  .paper-login {
-    margin-left: auto;
-    margin-right: 2vw;
   }
   .paper-hero p {
     text-wrap: balance;

@@ -1,3 +1,5 @@
+import { readPrefillName } from "../lib/prefill";
+import { EnvelopeClosedIcon, PersonIcon, MobileIcon, LockClosedIcon, CheckIcon } from "@radix-ui/react-icons";
 import { FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { sendOtp, signUp, verifyOtp } from "../lib/auth";
@@ -13,22 +15,13 @@ function Steps({ stage }: { stage: SignupStage }) {
     { key: "otp", label: "Verify mobile" },
   ];
   return (
-    <ol className="flex items-center gap-2 mb-6" aria-label="Sign-up steps">
+    <ol className="signup-steps" aria-label="Sign-up steps">
       {items.map((it, i) => {
-        const active = it.key === stage;
         const done = stage === "otp" && it.key === "details";
         return (
-          <li key={it.key} className="flex items-center gap-2">
-            <span
-              className={`font-mono text-[11px] font-bold px-2 py-1 rounded-lg ${
-                active ? "bg-ink text-lime" : done ? "bg-ok/15 text-ink" : "bg-section text-muted"
-              }`}
-              aria-current={active ? "step" : undefined}
-            >
-              {done ? "✓" : `0${i + 1}`}
-            </span>
-            <span className={`text-xs font-semibold ${active ? "text-ink" : "text-muted"}`}>{it.label}</span>
-            {i === 0 && <span className="w-6 h-px bg-line mx-1" aria-hidden="true" />}
+          <li key={it.key} aria-current={it.key === stage ? "step" : undefined}>
+            <span>{done ? <CheckIcon aria-label="Completed" /> : i + 1}</span>
+            {it.label}
           </li>
         );
       })}
@@ -38,6 +31,7 @@ function Steps({ stage }: { stage: SignupStage }) {
 
 export default function Signup() {
   const navigate = useNavigate();
+  const [businessName] = useState(readPrefillName);
   const [stage, setStage] = useState<SignupStage>("details");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -84,16 +78,18 @@ export default function Signup() {
 
   const footer = (
     <>
-      Already have an account?{" "}
-      <Link to="/login" className="font-semibold text-ink underline underline-offset-4">
-        Log in
-      </Link>
+      Already have an account? <Link to="/login">Log in</Link>
     </>
   );
 
   if (stage === "otp") {
     return (
-      <AuthLayout title="Verify your mobile" subtitle={`Enter the 6-digit code sent to ${mobile}. Demo build: any 6 digits work.`} footer={footer}>
+      <AuthLayout
+        businessName={businessName}
+        title="Verify your mobile"
+        subtitle={`Use any 6 digits for ${mobile} in this demo. No SMS will be sent.`}
+        footer={footer}
+      >
         <Steps stage={stage} />
         <form onSubmit={handleOtpSubmit} noValidate>
           <FormError message={error} />
@@ -107,7 +103,12 @@ export default function Signup() {
             autoComplete="one-time-code"
             autoFocus
             placeholder="••••••"
-            style={{ letterSpacing: "0.5em", fontFamily: "var(--font-mono)", fontSize: "1.125rem", textAlign: "center" }}
+            style={{
+              letterSpacing: "0.5em",
+              fontFamily: "var(--font-mono)",
+              fontSize: "1.125rem",
+              textAlign: "center",
+            }}
           />
           <PrimaryButton disabled={submitting}>
             {submitting ? "Creating account..." : "Verify & continue"}
@@ -115,11 +116,12 @@ export default function Signup() {
           </PrimaryButton>
           <button
             type="button"
+            disabled={submitting}
             onClick={() => {
               setError("");
               setStage("details");
             }}
-            className="w-full mt-3 py-2 text-xs font-semibold text-muted-strong hover:text-ink transition-colors"
+            className="change-details"
           >
             ← Change my details
           </button>
@@ -129,14 +131,55 @@ export default function Signup() {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="Takes about a minute. Next, you'll add your business details." footer={footer}>
+    <AuthLayout
+      businessName={businessName}
+      title="Create your account"
+      subtitle={
+        businessName
+          ? "Set up a passport for " + businessName + "."
+          : "Start with your details. Add your business next."
+      }
+      footer={footer}
+    >
       <Steps stage={stage} />
       <form onSubmit={handleDetailsSubmit}>
         <FormError message={error} />
-        <Field id="fullName" label="Full name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
-        <Field id="email" label="Email address" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        <Field id="mobile" label="Mobile number" type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} autoComplete="tel" />
         <Field
+          icon={<PersonIcon />}
+          placeholder="Your full name"
+          required
+          id="fullName"
+          label="Full name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          autoComplete="name"
+        />
+        <Field
+          icon={<EnvelopeClosedIcon />}
+          placeholder="you@company.com"
+          required
+          id="email"
+          label="Email address"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          autoComplete="email"
+        />
+        <Field
+          icon={<MobileIcon />}
+          placeholder="Your mobile number"
+          required
+          id="mobile"
+          label="Mobile number"
+          type="tel"
+          value={mobile}
+          onChange={(e) => setMobile(e.target.value)}
+          autoComplete="tel"
+        />
+        <Field
+          icon={<LockClosedIcon />}
+          placeholder="Create a password"
+          required
           id="password"
           label="Password"
           type="password"
