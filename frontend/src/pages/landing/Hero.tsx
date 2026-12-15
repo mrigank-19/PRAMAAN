@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRightIcon, PauseIcon, PlayIcon } from "@radix-ui/react-icons";
+import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 
 function PaperworkMachine() {
   const surface = useRef<HTMLCanvasElement>(null);
@@ -37,12 +37,13 @@ function PaperworkMachine() {
       player.current.pause(paused);
       return;
     }
-    if (paused) return;
+
     let cancelled = false;
     Promise.all([import("./machine"), image.decode()])
       .then(([{ createMachine }]) => {
         if (cancelled) return;
         player.current = createMachine(canvas, image);
+        player.current.pause(paused);
         setReady(true);
       })
       .catch(() => {
@@ -105,11 +106,11 @@ export default function Hero() {
       <h1>
         Less paperwork. <span>More business.</span>
       </h1>
-      <p>Turn bank statements, GST filings and invoices into one reusable lender profile.</p>
+      <p>Turn business records into one reusable lender profile.</p>
       <a className="paper-demo" href="#how-it-works">
-        Try the demo <ArrowRightIcon aria-hidden />
+        Try the demo
       </a>
-      <small>No documents needed</small>
+      <small className="sr-only">No documents needed</small>
       <PaperworkMachine />
     </section>
   );
