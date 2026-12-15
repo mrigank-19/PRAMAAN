@@ -1,4 +1,5 @@
 import * as T from "three";
+import { createTrayPassport } from "./passportModel";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
@@ -14,7 +15,12 @@ const elevation = (row: number, z: number) => (850 + z * sin - row) / cos;
 const ramp = (t: number, from: number, to: number) => T.MathUtils.smoothstep(t, from, to);
 const tau = Math.PI * 2;
 
-export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+export function createMachine(
+  canvas: HTMLCanvasElement,
+  image: HTMLImageElement,
+  cover: HTMLImageElement,
+  spread: HTMLImageElement,
+) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: true });
   if (!gl) throw new Error("WebGL 2 unavailable");
   const renderer = new T.WebGLRenderer({ canvas, context: gl, antialias: true });
@@ -116,14 +122,17 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     vertexShader: `
       varying vec3 n;
       varying vec3 p;
+      varying vec3 world;
       void main() {
         n = normalMatrix * normal;
         p = position;
+        world=(modelMatrix*vec4(position,1.)).xyz;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);
       }`,
     fragmentShader: `
       varying vec3 n;
       varying vec3 p;
+      varying vec3 world;
 
       void main() {
         float x=normalize(n).x;
@@ -132,7 +141,11 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
         v*=.22+.78*smoothstep(-146.,124.,p.y);
         v+=.008*sin(p.z*1.4)+.004*cos(p.y*6.);
         vec3 tint=mix(vec3(.87,.79,1.),vec3(1.,.82,.64),smoothstep(.29,.82,x));
-        gl_FragColor=vec4(v*tint,1.);
+        // Broad contact shadow from the bound stack over the steel.
+        vec2 delta=vec2(world.x-1288.-.19*world.z,world.z-8.);
+        vec2 edge=abs(delta)-vec2(85.,112.);
+        float shadow=1.-smoothstep(-8.,30.,max(edge.x,edge.y));
+        gl_FragColor=vec4(v*tint*(1.-.71*shadow),1.);
         #include <colorspace_fragment>
       }`,
   });
@@ -193,13 +206,17 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
   );
 
   // Exit arch, its orange lining and the window frame in front of the belt.
-  mesh(box(79, 133, 25, 14), new T.MeshBasicMaterial({ color: 0x651508 }), 1153, 67, -157);
+  // Keep the lining behind the full sweep of the cover and page corners.
+  const rear = -290;
+  mesh(box(79, 133, 25, 14), new T.MeshBasicMaterial({ color: 0x651508 }), 1153, elevation(732, rear), rear);
+  // The front of the arch hides the leaves while they rise from the belt.
+  panel(1018, 546, 1131, 905, 238, 12, 1);
   panel(1026, 733, 1119, 979, 208, 327, 18);
   panel(1107, 732, 1131, 918, 185, 105, 10);
-  panel(1090, 710, 1207, 719, 63, 281, 3);
-  mesh(box(31, 120, 20, 12), new T.MeshBasicMaterial({ color: 0x6e1a00 }), 1187, 94, -154);
-  mesh(box(5, 121, 25, 2), ink, 1203, 96, -154);
-  panel(1130, 720, 1176, 803, -108, 17);
+  panel(1090, 585, 1209, 720, -244, 12, 1);
+  mesh(box(31, 120, 20, 12), new T.MeshBasicMaterial({ color: 0x6e1a00 }), 1187, elevation(708, rear), rear);
+  mesh(box(5, 121, 25, 2), ink, 1203, elevation(706, rear), rear);
+  panel(1130, 720, 1176, 803, -244, 17);
   panel(1026, 732, 1117, 904, 210, 40);
   panel(991, 694, 1028, 893, 219, 26);
   panel(389, 720, 431, 906, 190, 55, 10);
@@ -300,8 +317,26 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     g.computeVertexNormals();
     return mesh(g, stock, -126, 269 - 59 * i, -206 - i * 30);
   });
-  const receipts = ["Bank Statement", "GST Filing", "Invoice"].map((name, i) => {
-    const paper = mesh(new T.PlaneGeometry(112, 174, 10, 36), statement(name), 0, 0, 0);
+  const records = ["Bank Statement", "GST Filing", "Invoice"].map((name, i) => ({
+    material: statement(name),
+    arrival: 4.95 + i * 0.67,
+  }));
+  // The binding shares the conveyor clock and camera, including when paused.
+  const tray = createTrayPassport(
+    cover,
+    spread,
+    records.map(({ material, arrival }) => ({ map: material.map!, arrival })),
+  );
+  maps.push(tray.leather, tray.print);
+  const output = new T.Group();
+  // Align the projected book with the center of the rollers in depth.
+  const originZ = tray.pivot.position.y * sin;
+  output.position.set(WIDTH / 2, elevation(TOP, originZ), originZ);
+  output.rotation.x = -pitch;
+  output.add(tray.pivot);
+  scene.add(output);
+  const receipts = records.map(({ material, arrival }, i) => {
+    const paper = mesh(new T.PlaneGeometry(112, 174, 10, 36), material, 0, 0, 0);
     paper.frustumCulled = false;
     const at = (x: number, row: number, z: number) => new T.Vector3(x, elevation(row, z), z);
     const path = new T.CatmullRomCurve3([
@@ -313,15 +348,15 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
       new T.Vector3(410, 66, 0),
       new T.Vector3(539, 22, 0),
       new T.Vector3(762, 17 + 4 * i, 0),
-      new T.Vector3(930, 17 + 4 * i, 0),
+      new T.Vector3(1095, 17 + 4 * i, 0),
     ]);
     const length = path.getLength();
     const center = path.getLengths(200)[50]; // Third of nine control points
     const pos = paper.geometry.attributes.position;
     const pt = new T.Vector3();
     return (t: number) => {
-      const feed = ramp(t, 1 + i * 0.59, 5.25 + i * 0.4);
-      const reset = ramp(t, 5.65 + i * 0.43, 7.45 + i * 0.43);
+      const feed = ramp(t, 1 + i * 0.59, arrival);
+      const reset = ramp(t, 5.52 + i * 0.6, 7.45 + i * 0.43);
       const progress = reset > 0 ? -99 + (center + 99) * reset : center + (length - center) * feed;
       const flat = ramp(progress, center + 55, center + 180);
       for (let row = 0; row <= 36; row++) {
@@ -385,13 +420,14 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     drums.forEach((roll, i) => {
       roll.rotation.y = ((i ? -1 : 1) * travel) / 44;
     });
-    pulse.material.opacity = 0.06 + 0.6 * Math.pow(Math.sin(t * tau * 7 / 9), 4);
+    pulse.material.opacity = 0.06 + 0.6 * Math.pow(Math.sin((t * tau * 7) / 9), 4);
     queue.forEach((sheet, i) => {
       sheet.position.x = -126 + 10 * Math.sin((t * tau) / 3 + i);
       sheet.rotation.z = 0.1 * Math.sin((t * tau) / 3 + i);
     });
     inserts.forEach((feed) => feed(t));
     receipts.forEach((feed) => feed(t));
+    tray.bind(t);
     renderer.render(scene, camera);
   }
 
@@ -453,7 +489,7 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
       scene.traverse((obj) => {
         if (obj instanceof T.Mesh) {
           geometries.add(obj.geometry);
-          materials.add(obj.material);
+          for (const material of [obj.material].flat()) materials.add(material);
         }
       });
       geometries.forEach((g) => g.dispose());

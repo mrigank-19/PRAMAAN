@@ -26,13 +26,14 @@ function panel(thickness: number, inset = 0) {
 
 // One atlas for both printed pages. The outer gold stamp reads upright
 // when the long binding is vertical, before the quarter turn.
-function printedPanel(face: "cover" | "mill" | "profile") {
+function printedPanel(face: "cover" | "mill" | "profile" | "flyleaf") {
   const geometry = panel(face === "cover" ? 10 : 3);
   const { position, uv } = geometry.attributes;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i) / width + 0.5;
     const y = -position.getY(i) / depth;
     if (face === "cover") uv.setXY(i, y, x);
+    else if (face === "flyleaf") uv.setXY(i, 0.21 + 0.58 * y, 0.52 + 0.45 * x);
     else {
       const top = face === "mill";
       const left = top ? 81 + 3 * y : 89 - 26 * y;
@@ -51,8 +52,12 @@ function texture(image: HTMLImageElement) {
   return map;
 }
 
-function passport(cover: T.Texture, print: T.Texture) {
-  const leather = new T.MeshStandardMaterial({ map: cover, roughness: 0.68, metalness: 0.04 });
+function passport(cover: T.Texture, print: T.Texture, onTray = false) {
+  // The machinery has a bright chrome environment. Use a matte finish
+  // here to keep the leather dark even as the cover passes the lights.
+  const leather = onTray
+    ? new T.MeshLambertMaterial({ map: cover, emissiveMap: cover, emissive: 0xffffff, emissiveIntensity: 0.18 })
+    : new T.MeshStandardMaterial({ map: cover, roughness: 0.68, metalness: 0.04 });
   // Enlarge the stamped mark without stretching the stitching around the perimeter.
   leather.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -65,7 +70,9 @@ function passport(cover: T.Texture, print: T.Texture) {
     );
   };
   const binding = new T.MeshStandardMaterial({ color: 0x043934, roughness: 0.5 });
-  const paper = new T.MeshStandardMaterial({ color: 0xf2dfc3, roughness: 0.9 });
+  const paper = onTray
+    ? new T.MeshLambertMaterial({ color: 0xf5dfbd, emissive: 0x6d5d45 })
+    : new T.MeshStandardMaterial({ color: 0xf2dfc3, roughness: 0.9 });
   const page = new T.MeshLambertMaterial({
     map: print,
     emissiveMap: print,
@@ -87,7 +94,7 @@ function passport(cover: T.Texture, print: T.Texture) {
     layer.position.z = -28 + i * 5.6;
     sheets.add(layer);
   }
-  const lower = new T.Mesh(printedPanel("profile"), [page, binding]);
+  const lower = new T.Mesh(printedPanel(onTray ? "flyleaf" : "profile"), [page, binding]);
   lower.position.z = -5;
   const spine = new T.Mesh(new T.CylinderGeometry(15, 15, width - 6, 24), binding);
   spine.rotation.z = Math.PI / 2;
@@ -96,12 +103,78 @@ function passport(cover: T.Texture, print: T.Texture) {
 
   const front = new T.Mesh(printedPanel("cover"), [leather, binding]);
   front.position.z = 7;
-  const engraving = new T.Mesh(printedPanel("mill"), [page, binding]);
+  const engraving = new T.Mesh(printedPanel("mill"), [onTray ? paper : page, binding]);
   engraving.position.z = 2;
   lid.add(front, engraving);
   book.position.y = depth / 2;
   pivot.rotation.z = Math.PI / 2;
   return { pivot, book, lid };
+}
+
+// This transform is shared by the output tray and the bookmark in the page overlay.
+const trayAngle = new T.Euler(-1.04, 0.19, Math.PI / 2, "YXZ");
+const trayScale = 187 / depth;
+const trayCenter = new T.Vector3(545, -339, 0);
+
+export function createTrayPassport(
+  cover: HTMLImageElement,
+  spread: HTMLImageElement,
+  records: { map: T.Texture; arrival: number }[],
+) {
+  const leather = texture(cover);
+  const print = texture(spread);
+  const { pivot, book, lid } = passport(leather, print, true);
+  pivot.rotation.copy(trayAngle);
+  pivot.scale.setScalar(trayScale);
+  pivot.position.copy(trayCenter);
+
+  // Each receipt becomes a leaf of the book. Integrate the changing angle
+  // down the page so the edge curls without stretching the paper.
+  const segments = 28;
+  const blank = new T.MeshLambertMaterial({ color: 0xffeed6, side: T.BackSide });
+  const leaves = records.map(({ map, arrival }, index) => {
+    const geometry = new T.PlaneGeometry(1, 1, segments, 1);
+    const position = geometry.attributes.position as T.BufferAttribute;
+    position.setUsage(T.DynamicDrawUsage);
+    const leaf = new T.Mesh(
+      geometry,
+      new T.MeshLambertMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.17 }),
+    );
+    const back = new T.Mesh(geometry, blank);
+    back.frustumCulled = false;
+    leaf.add(back);
+    leaf.frustumCulled = false;
+    book.add(leaf);
+    let previous = -1;
+    return (t: number) => {
+      const progress = T.MathUtils.smoothstep(t, arrival + 0.07, arrival + 1);
+      if (progress === previous) return;
+      previous = progress;
+      leaf.visible = progress > 0;
+      if (!leaf.visible) return;
+      let across = 0;
+      let height = 0.6 + index * 1.6;
+      for (let col = 0; col <= segments; col++) {
+        if (col > 0) {
+          const bend = ((col - 0.5) / segments - 0.5) * 1.1 * Math.sin(Math.PI * progress);
+          const angle = Math.PI * (1 - progress) + bend;
+          across += (Math.cos(angle) * (depth - 23)) / segments;
+          height += (Math.sin(angle) * (depth - 23)) / segments;
+        }
+        position.setXYZ(col, width / 2 - 18, -across, height);
+        position.setXYZ(col + segments + 1, 18 - width / 2, -across, height);
+      }
+      position.needsUpdate = true;
+      geometry.computeVertexNormals();
+    };
+  });
+  function bind(t: number) {
+    const open = T.MathUtils.smoothstep(t, 3.05, 4.77);
+    const close = T.MathUtils.smoothstep(t, 7.39, 8.65);
+    lid.rotation.x = -Math.PI * (open - close);
+    leaves.forEach((update) => update(t));
+  }
+  return { pivot, bind, leather, print };
 }
 
 // The name is printed into a transparent layer on the cover so it follows
@@ -182,11 +255,10 @@ export function createScene(canvas: HTMLCanvasElement, cover: HTMLImageElement, 
   const leather = texture(cover);
   const print = texture(spread);
   const { pivot, book, lid } = passport(leather, print);
-  const output = pivot.clone();
   const personal = pivot.clone();
   const label = emboss(personal.children[0].children[0] as T.Group);
   readerScene.add(pivot);
-  scene.add(output, personal);
+  scene.add(personal);
   const lead = satin(scene),
     loop = satin(scene),
     bridge = satin(scene),
@@ -219,10 +291,13 @@ export function createScene(canvas: HTMLCanvasElement, cover: HTMLImageElement, 
     pivot.position.set(centerX, -centerY, 0);
     ribbonWidth = Math.max(7, Math.min(27, w * 0.016));
     const unit = tray.h / 604;
-    output.position.set(tray.x + tray.w / 2 + 545 * unit, -tray.y - 339 * unit, 1200);
-    output.scale.setScalar((187 * unit) / depth);
-    output.rotation.set(-1.04, 0.19, Math.PI / 2, "YXZ");
-    buckle = output.children[0].localToWorld(new T.Vector3(-393, -86, -12));
+    buckle = new T.Vector3(-416, depth / 2 - 86, -20)
+      .multiplyScalar(trayScale)
+      .applyEuler(trayAngle)
+      .add(trayCenter)
+      .multiplyScalar(unit);
+    buckle.x += tray.x + tray.w / 2;
+    buckle.y -= tray.y;
     personal.position.set(end.x + end.w * 0.5, -end.y - end.h * 0.5, 1200);
     personal.scale.setScalar((end.w * 0.765) / depth);
     personal.rotation.set(-0.961, -0.195, Math.PI * 0.493, "YXZ");

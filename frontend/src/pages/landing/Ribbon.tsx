@@ -1,16 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import type { Layout } from "./passportModel";
-import coverUrl from "./art/leather.webp";
-import spreadUrl from "./art/spread.webp";
+import { loadPassportArt } from "./passportArt";
 
-function loadArt(src: string) {
-  const image = new Image();
-  image.src = src;
-  return image.decode().then(() => image);
-}
-
-// All three instances and the fabric share a camera. Layout is read only
-// when the DOM changes, so scrubbing does not force layout on every frame.
+// Measure only on layout changes, keeping DOM reads out of scroll frames.
 export default function Ribbon() {
   const ref = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => {
@@ -31,12 +23,11 @@ export default function Ribbon() {
       story.removeAttribute("data-scene");
     }
     async function init() {
-      const [{ createScene }, { gsap }, { ScrollTrigger }, cover, spread] = await Promise.all([
+      const [{ createScene }, { gsap }, { ScrollTrigger }, [cover, spread]] = await Promise.all([
         import("./passportModel"),
         import("gsap"),
         import("gsap/ScrollTrigger"),
-        loadArt(coverUrl),
-        loadArt(spreadUrl),
+        loadPassportArt(),
       ]);
       if (cancelled) return;
       gsap.registerPlugin(ScrollTrigger);

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { loadPassportArt } from "./passportArt";
 import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 
 function PaperworkMachine() {
@@ -39,10 +40,10 @@ function PaperworkMachine() {
     }
 
     let cancelled = false;
-    Promise.all([import("./machine"), image.decode()])
-      .then(([{ createMachine }]) => {
+    Promise.all([import("./machine"), image.decode(), loadPassportArt()])
+      .then(([{ createMachine }, , [cover, spread]]) => {
         if (cancelled) return;
-        player.current = createMachine(canvas, image);
+        player.current = createMachine(canvas, image, cover, spread);
         player.current.pause(paused);
         setReady(true);
       })
