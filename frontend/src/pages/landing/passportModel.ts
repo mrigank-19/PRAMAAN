@@ -27,7 +27,7 @@ function panel(thickness: number, inset = 0) {
 // One atlas for both printed pages. The outer gold stamp reads upright
 // when the long binding is vertical, before the quarter turn.
 function printedPanel(face: "cover" | "mill" | "profile" | "flyleaf") {
-  const geometry = panel(face === "cover" ? 10 : 3);
+  const geometry = panel(face === "cover" ? 10 : face === "profile" ? 9 : 3);
   const { position, uv } = geometry.attributes;
   for (let i = 0; i < position.count; i++) {
     const x = position.getX(i) / width + 0.5;
@@ -87,19 +87,20 @@ function passport(cover: T.Texture, print: T.Texture, onTray = false) {
 
   const backing = new T.Mesh(panel(9), binding);
   backing.position.z = -39;
-  const sheets = new T.Group();
+  const pageBlock = new T.Group();
+  pageBlock.add(backing);
   const stack = panel(2.9, 9);
   for (let i = 0; i < 4; i++) {
     const layer = new T.Mesh(stack, paper);
     layer.position.z = -28 + i * 5.6;
-    sheets.add(layer);
+    pageBlock.add(layer);
   }
   const lower = new T.Mesh(printedPanel(onTray ? "flyleaf" : "profile"), [page, binding]);
-  lower.position.z = -5;
+  lower.position.z = onTray ? -5 : -11;
   const spine = new T.Mesh(new T.CylinderGeometry(15, 15, width - 6, 24), binding);
   spine.rotation.z = Math.PI / 2;
   spine.position.z = -18;
-  book.add(backing, sheets, lower, spine);
+  book.add(pageBlock, lower, spine);
 
   const front = new T.Mesh(printedPanel("cover"), [leather, binding]);
   front.position.z = 7;
@@ -108,7 +109,7 @@ function passport(cover: T.Texture, print: T.Texture, onTray = false) {
   lid.add(front, engraving);
   book.position.y = depth / 2;
   pivot.rotation.z = Math.PI / 2;
-  return { pivot, book, lid };
+  return { pivot, book, lid, pageBlock };
 }
 
 // This transform is shared by the output tray and the bookmark in the page overlay.
@@ -254,8 +255,11 @@ export function createScene(canvas: HTMLCanvasElement, cover: HTMLImageElement, 
 
   const leather = texture(cover);
   const print = texture(spread);
-  const { pivot, book, lid } = passport(leather, print);
+  const { pivot, book, lid, pageBlock } = passport(leather, print);
   const personal = pivot.clone();
+  // The reader artwork already includes the sheets and stitched leather
+  // edge. Only the tray and closed personalized book need a separate block.
+  pageBlock.visible = false;
   const label = emboss(personal.children[0].children[0] as T.Group);
   readerScene.add(pivot);
   scene.add(personal);
