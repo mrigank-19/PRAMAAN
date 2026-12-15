@@ -1,10 +1,7 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
-import { ArrowTopRightIcon, Cross1Icon, HamburgerMenuIcon } from "@radix-ui/react-icons";
-import { useStartFlow } from "./shared";
+import { Cross1Icon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 
 export default function Navbar() {
-  const { signedIn } = useStartFlow();
   const [open, setOpen] = useState(false);
   return (
     <header
@@ -21,12 +18,13 @@ export default function Navbar() {
       </a>
       <nav id="paper-links" aria-label="Main" data-open={open} onClick={() => setOpen(false)}>
         <a href="#how-it-works">Product</a>
-        <a href="#protection">Privacy</a>
-        <a href="#lenders">For lenders</a>
+        <a href="#lenders">Lenders</a>
+        <a href="#personalise">Customers</a>
+        <a href="#resources">Resources</a>
       </nav>
-      <Link className="paper-login" to={signedIn ? "/dashboard" : "/login"}>
-        {signedIn ? "Dashboard" : "Log in"} <ArrowTopRightIcon aria-hidden />
-      </Link>
+      <a className="paper-login" href="#how-it-works">
+        Try the demo
+      </a>
       <button
         className="paper-menu"
         aria-expanded={open}

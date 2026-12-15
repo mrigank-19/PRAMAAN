@@ -1,6 +1,6 @@
 .paper-landing {
   /* The app's Tailwind utilities inherit these values only on the landing page. */
-  --font-sans: "DM Sans Variable", system-ui, sans-serif;
+  --font-sans: "Manrope Variable", "DM Sans Variable", system-ui, sans-serif;
   --font-display: var(--font-sans);
   --paper: #e4f2ee;
   --teal: #006c62;
@@ -21,7 +21,7 @@
   --color-warn: #ffb47f;
   --color-bad: #a62825;
   font-family: var(--font-sans);
-  font-weight: 450;
+  font-weight: 480;
   color: var(--color-ink);
   background: var(--paper);
 }
@@ -57,11 +57,6 @@
   z-index: 2;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4.16%;
-  height: 6vw;
-  min-height: 68px;
-  font-size: clamp(16px, 1.42vw, 25px);
-  font-weight: 550;
   letter-spacing: -0.03em;
 }
 .paper-nav a,
@@ -86,15 +81,9 @@
 }
 .paper-nav nav {
   position: absolute;
-  left: 51.7%;
   transform: translateX(-50%);
-  gap: 3.8vw;
 }
-.paper-login {
-  gap: 0.22em;
-}
-.paper-nav svg,
-.paper-demo svg {
+.paper-nav svg {
   height: 1.15em;
   width: 1.15em;
   stroke: currentColor;
@@ -105,48 +94,7 @@
 }
 .paper-hero {
   text-align: center;
-  padding-top: 5.3vw;
   overflow: hidden;
-}
-.paper-hero h1 {
-  font-size: 6.08vw;
-  font-weight: 900;
-  line-height: 1.06;
-  letter-spacing: -0.064em;
-}
-.paper-hero h1 span {
-  color: var(--teal);
-}
-.paper-hero p {
-  font-size: 1.92vw;
-  margin: 1.25vw auto 2.28vw;
-  line-height: 1.32;
-  letter-spacing: -0.003em;
-}
-.paper-hero .paper-demo {
-  display: inline-flex;
-  justify-content: center;
-  gap: 0.26em;
-  align-items: center;
-  background: var(--teal);
-  color: white;
-  border-radius: 100px;
-  width: 23vw;
-  height: 4.6vw;
-  font-size: 1.9vw;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.025em;
-}
-.paper-demo:hover {
-  background: var(--teal-hover);
-}
-.paper-hero small {
-  display: block;
-  font-size: 1.22vw;
-  color: var(--color-muted-strong);
-  margin-top: 0.86vw;
-  line-height: 1.2;
 }
 .paper-scene {
   position: relative;
@@ -186,35 +134,7 @@
 .paper-control:hover {
   background: white;
 }
-@media (max-width: 900px) {
-  .paper-nav nav {
-    left: 54%;
-    gap: 2.8vw;
-  }
-  .paper-hero .paper-demo {
-    width: 225px;
-    height: 52px;
-    font-size: 19px;
-  }
-  .paper-hero small {
-    font-size: 14px;
-  }
-  .paper-hero p {
-    font-size: 17px;
-    max-width: 88%;
-    margin: 20px auto 26px;
-  }
-}
-@media (max-width: 700px) {
-  .paper-menu {
-    display: grid;
-    width: 40px;
-    height: 44px;
-    place-items: center;
-  }
-  .paper-nav nav {
-    display: none;
-  }
+@media (max-width: 740px) {
   .paper-nav nav[data-open="true"] {
     display: flex;
     flex-direction: column;
@@ -232,58 +152,11 @@
   .paper-nav nav a {
     padding: 12px;
   }
-  .paper-nav .paper-brand {
-    font-size: clamp(17px, 5vw, 24px);
-  }
   .paper-login {
     margin-left: auto;
     margin-right: 2vw;
-    font-size: 14px;
-  }
-  .paper-hero {
-    padding-top: 42px;
-  }
-  .paper-hero h1 {
-    font-size: 11.3vw;
-  }
-  .paper-hero h1 span {
-    display: block;
   }
   .paper-hero p {
-    max-width: min(88%, 440px);
     text-wrap: balance;
-  }
-  .paper-hero small {
-    margin: 10px 0 20px;
-  }
-  .paper-scene .paper-control {
-    top: -50px;
-    right: 3%;
-  }
-}
-
-/* Keep the output tray visible on landscape laptops. */
-@media (min-width: 901px) and (min-aspect-ratio: 3/2) {
-  .paper-hero {
-    padding-top: clamp(12px, calc(50svh - 29vw), 4vw);
-  }
-  .paper-hero p {
-    margin: 0.68vw auto 1.15vw;
-  }
-  .paper-hero h1 {
-    font-size: 5.48vw;
-  }
-  .paper-hero .paper-demo {
-    width: 20vw;
-    height: 4vw;
-    font-size: 1.65vw;
-  }
-  .paper-hero small {
-    margin-top: 0.55vw;
-  }
-  .paper-scene img {
-    width: min(100%, calc((100svh - 23vw) * 2.46));
-    min-width: 72%;
-    margin-inline: auto;
   }
 }

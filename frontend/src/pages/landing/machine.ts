@@ -34,7 +34,7 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
 
   const key = new T.DirectionalLight(0xfff5eb, 2.1);
   key.position.set(-4, 8, 3);
-  const rim = new T.DirectionalLight(0xafaaff, 2);
+  const rim = new T.DirectionalLight(0xe7f1ee, 2);
   rim.position.set(4, 3, -7);
   scene.add(key, rim, new T.HemisphereLight(0xffffff, 0x9e98ff, 0.35));
 
@@ -259,10 +259,10 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     const ctx = sheet.getContext("2d")!;
     ctx.fillStyle = "#fff0df";
     ctx.fillRect(0, 0, 320, 512);
-    ctx.fillStyle = "#131977";
-    ctx.font = "bold 48px Arial";
+    ctx.fillStyle = "#042621";
+    ctx.font = "bold 51px Arial";
     label.split(" ").forEach((word, i) => ctx.fillText(word, 24, 62 + i * 49));
-    ctx.fillStyle = "#8888d9";
+    ctx.fillStyle = "#8a9982";
     for (let i = 0; i < 11; i++) {
       ctx.fillRect(24, 150 + i * 30, i % 3 === 0 ? 265 : 104 + (i % 4) * 15, label ? 3 : 7);
       if (i % 3) ctx.fillRect(234, 150 + i * 30, 55, 3);
@@ -272,17 +272,17 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     texture.anisotropy = 4;
     maps.push(texture);
     return new T.MeshStandardMaterial({
-      color: 0xc4bdbb,
+      color: 0xbebeb5,
       map: texture,
       side: T.DoubleSide,
       roughness: 0.92,
-      emissive: 0x1a1a2a,
+      emissive: 0x060903,
     });
   }
   // Bend a segmented, double-sided sheet along its feed path. Rows follow one
   // another through the pinch point, then unfold onto the common roller bed.
   const stock = statement("");
-  stock.emissive.setHex(0x736458);
+  stock.emissive.setHex(0x554936);
   const queue = Array.from({ length: 6 }, (_, i) => {
     const g = new T.PlaneGeometry(108, 292, 6, 32);
     const pos = g.attributes.position;
@@ -352,7 +352,7 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
   // Interior pages are queued across the four sorting bays. They advance
   // before the named receipts, leaving room for those sheets to join the stack.
   const insertMaterial = statement("");
-  insertMaterial.color.setHex(0x9d8b87);
+  insertMaterial.color.setHex(0xaca998);
   const inserts = [562, 716, 882].map((x, i) => {
     const sheet = mesh(new T.PlaneGeometry(112, 188, 8, 18), insertMaterial, x, 31, 0);
     sheet.frustumCulled = false;
@@ -374,43 +374,6 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     };
   });
 
-  // The bound passport has separate covers, page block, rounded spine and ribbon.
-  const book = new T.Group();
-  scene.add(book);
-  book.position.set(1298, 61, 3);
-  book.rotation.x = 0.235;
-  const hinge = new T.Group();
-  book.add(hinge);
-  hinge.position.set(-94, 10, 0);
-  const cover = mesh(box(191, 7, 255, 3), enamel, 94, 0, 0, hinge);
-  // A small shear matches the camera perspective of the supplied cover art.
-  book.matrixAutoUpdate = false;
-  function placeBook(x: number) {
-    book.position.x = x;
-    book.updateMatrix();
-    book.matrix.elements[8] = 0.195;
-    book.matrixWorldNeedsUpdate = true;
-  }
-  placeBook(1298);
-  project(cover);
-  const art = cover.geometry.attributes.uv;
-  for (let i = 0; i < art.count; i++) {
-    art.setY(i, T.MathUtils.clamp(art.getY(i), (1058 - 858) / HEIGHT, (1058 - 722) / HEIGHT));
-  }
-  mesh(box(187, 13, 249, 3), paint(0xffefda), 0, 0, 0, book);
-  mesh(box(191, 6, 255, 3), navy, 0, -9, 0, book);
-  mesh(new T.CylinderGeometry(13, 13, 255, 32), ink, -94, 0, 0, book).rotation.x = Math.PI / 2;
-  const ribbon = mesh(box(22, 2, 66, 1), orange, -74, -4, 157, book);
-  ribbon.rotation.x = 0.52;
-  const shadow = mesh(
-    box(196, 2, 262, 1),
-    new T.MeshBasicMaterial({ color: 0x140b33, transparent: true, opacity: 0.4 }),
-    1298,
-    5,
-    2,
-  );
-
-  const tray = canvas.parentElement!;
   function draw(t: number) {
     const travel = tau * 44 * Math.min(4, (t * 4) / 7.85);
     shafts.forEach((roll) => {
@@ -429,16 +392,6 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     });
     inserts.forEach((feed) => feed(t));
     receipts.forEach((feed) => feed(t));
-    // Clear the preceding passport, bind behind the opaque press, then eject once.
-    const x = t < 3 ? 1298 + (370 - camera.left) * ramp(t, 0.85, 2.15) : 905 + 393 * ramp(t, 6.4, 8.08);
-    const bind = t < 3 ? 1 : ramp(t, 5.05, 6.35);
-    book.visible = shadow.visible = !tray.hasAttribute("data-lifted") && (t < 2.2 || bind > 0);
-    book.scale.set(1, Math.max(0.01, bind), 1);
-    book.position.y = 19 + 42 * bind;
-    book.rotation.x = 0.235 * bind;
-    hinge.rotation.z = (1 - bind) * 1.25;
-    placeBook(x);
-    shadow.position.x = x;
     renderer.render(scene, camera);
   }
 
@@ -482,7 +435,6 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     schedule();
   });
   resize();
-  tray.addEventListener("passport-transfer", resize);
   bounds.observe(canvas);
   view.observe(canvas);
   document.addEventListener("visibilitychange", schedule);
@@ -494,7 +446,6 @@ export function createMachine(canvas: HTMLCanvasElement, image: HTMLImageElement
     dispose() {
       cancelAnimationFrame(frame);
       view.disconnect();
-      tray.removeEventListener("passport-transfer", resize);
       bounds.disconnect();
       document.removeEventListener("visibilitychange", schedule);
       const materials = new Set<T.Material>();

@@ -10,13 +10,11 @@ export default function Closing({ onSandbox }: { onSandbox: () => void }) {
   const display = name.trim() || "Meera Foods";
 
   return (
-    <section id="personalise" aria-labelledby="name-title" className="story-end paper-dark">
+    <section id="personalise" aria-labelledby="name-title" className="story-end">
       <div className="story-frame">
         <div className="story-copy">
-          <h2 id="name-title">
-            Put your name <span>on it.</span>
-          </h2>
-          <p className="story-intro">Type a business name to preview your cover.</p>
+          <h2 id="name-title">Put your name on it.</h2>
+
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -24,7 +22,9 @@ export default function Closing({ onSandbox }: { onSandbox: () => void }) {
               go();
             }}
           >
-            <label htmlFor="business-name">Business name</label>
+            <label className="sr-only" htmlFor="business-name">
+              Business name
+            </label>
             <input
               id="business-name"
               autoComplete="organization"
@@ -37,7 +37,9 @@ export default function Closing({ onSandbox }: { onSandbox: () => void }) {
             <button type="submit">
               {signedIn ? "Open dashboard" : "Get started"} <ArrowIcon />
             </button>
-            <p id="name-note">Preview only. No documents needed.</p>
+            <p className="sr-only" id="name-note">
+              Preview only. No documents needed.
+            </p>
           </form>
         </div>
         <div className="bound-stage">
@@ -47,7 +49,7 @@ export default function Closing({ onSandbox }: { onSandbox: () => void }) {
           </output>
         </div>
       </div>
-      <footer>
+      <footer id="resources">
         <a href="#top" className="paper-brand">
           <img src="/pramaan-mark.png" width="53" height="48" alt="" />
           PRAMAAN
@@ -56,6 +58,7 @@ export default function Closing({ onSandbox }: { onSandbox: () => void }) {
           <a href="#how-it-works">Product</a>
           <a href="#lenders">For lenders</a>
           <a href="#protection">Privacy</a>
+          <Link to={signedIn ? "/dashboard" : "/login"}>{signedIn ? "Dashboard" : "Log in"}</Link>
           <Link to="/verify">Verify a passport</Link>
           <button type="button" onClick={onSandbox}>
             Fraud demo

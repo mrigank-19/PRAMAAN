@@ -5,7 +5,9 @@ import Inside from "./landing/Inside";
 import LenderPreview from "./landing/LenderPreview";
 import Closing from "./landing/Closing";
 import Sandbox from "./landing/Sandbox";
+import Ribbon from "./landing/Ribbon";
 import { ToastProvider } from "./landing/shared";
+import "@fontsource-variable/manrope";
 import "@fontsource-variable/dm-sans";
 import "./landing/paperwork.css";
 import "./landing/passport.css";
@@ -27,6 +29,8 @@ export default function Landing() {
     update();
     document.body.style.background = "#e4f2ee";
     document.title = "PRAMAAN — Business passport for MSMEs";
+    if (window.location.hash && !window.scrollY)
+      document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
     return () => {
       media.removeEventListener("change", update);
       document.body.style.background = prevBg;
@@ -39,7 +43,8 @@ export default function Landing() {
     <div className="pm-root paper-landing min-h-screen overflow-x-clip" data-testid="landing">
       <ToastProvider>
         <Navbar />
-        <main>
+        <main className="landing-story">
+          <Ribbon />
           <Hero />
           <Inside />
           <LenderPreview />
