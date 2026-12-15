@@ -1,13 +1,11 @@
 import { useState } from "react";
-import { LockClosedIcon, ResetIcon } from "@radix-ui/react-icons";
+import { LockClosedIcon } from "@radix-ui/react-icons";
 import { motion, useReducedMotion } from "framer-motion";
 import loom from "./art/loom.webp";
 import { records } from "./sampleRecords";
 
-const initial = records.map(() => true);
-
 export default function LenderPreview() {
-  const [visible, setVisible] = useState(initial);
+  const [visible, setVisible] = useState(() => records.map(() => true));
   const reduced = useReducedMotion();
   return (
     <section className="lender-section" id="lenders" aria-labelledby="lender-title">
@@ -71,18 +69,11 @@ export default function LenderPreview() {
               <span aria-hidden="true" />
             </button>
           ))}
-          <div className="report-options">
-            <span className="privacy-title">
-              <LockClosedIcon aria-hidden />
-              Your data. Your decision.
-            </span>
-            <button type="button" className="reset-preview" onClick={() => setVisible(initial)}>
-              Reset demo <ResetIcon aria-hidden />
-            </button>
-          </div>
-          <p className="privacy-detail">
-            Preview what lenders see before you share. Nothing is sent in this demo.
+          <p className="privacy-title">
+            <LockClosedIcon aria-hidden />
+            Your data. Your decision.
           </p>
+          <p className="privacy-detail">Preview what lenders see before you share.</p>
         </div>
       </div>
     </section>

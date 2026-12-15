@@ -1,59 +1,45 @@
 import { useEffect, useRef, useState } from "react";
 import { loadPassportArt } from "./passportArt";
-import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 
 function PaperworkMachine() {
   const surface = useRef<HTMLCanvasElement>(null);
   const poster = useRef<HTMLImageElement>(null);
-  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
-  const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
-  const player = useRef<ReturnType<typeof import("./machine").createMachine>>();
-
-  useEffect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setPaused(media.matches);
-    const canvas = surface.current;
-    const lost = () => {
-      setFailed(true);
-      setReady(false);
-      player.current?.dispose();
-      player.current = undefined;
-    };
-    canvas?.addEventListener("webglcontextlost", lost);
-    media.addEventListener("change", update);
-    return () => {
-      media.removeEventListener("change", update);
-      canvas?.removeEventListener("webglcontextlost", lost);
-      player.current?.dispose();
-      player.current = undefined;
-    };
-  }, []);
 
   useEffect(() => {
     const canvas = surface.current;
     const image = poster.current;
-    if (!canvas || !image || failed) return;
-    if (player.current) {
-      player.current.pause(paused);
-      return;
-    }
+    if (!canvas || !image) return;
 
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    let player: ReturnType<typeof import("./machine").createMachine> | undefined;
     let cancelled = false;
+    const update = () => player?.pause(media.matches);
+    const lost = () => {
+      cancelled = true;
+      player?.dispose();
+      player = undefined;
+      setReady(false);
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    media.addEventListener("change", update);
     Promise.all([import("./machine"), image.decode(), loadPassportArt()])
       .then(([{ createMachine }, , [cover, spread]]) => {
         if (cancelled) return;
-        player.current = createMachine(canvas, image, cover, spread);
-        player.current.pause(paused);
+        player = createMachine(canvas, image, cover, spread);
+        update();
         setReady(true);
       })
       .catch(() => {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) lost();
       });
     return () => {
       cancelled = true;
+      media.removeEventListener("change", update);
+      canvas.removeEventListener("webglcontextlost", lost);
+      player?.dispose();
     };
-  }, [paused, failed]);
+  }, []);
 
   return (
     <figure
@@ -87,16 +73,6 @@ function PaperworkMachine() {
         <img ref={poster} src="/paperwork.webp" alt="" width="1487" height="604" />
         <canvas ref={surface} aria-hidden="true" data-ready={ready} />
       </div>
-      {!failed && (
-        <button
-          type="button"
-          className="paper-control"
-          aria-label={paused ? "Play animation" : "Pause animation"}
-          onClick={() => setPaused(!paused)}
-        >
-          {paused ? <PlayIcon /> : <PauseIcon />}
-        </button>
-      )}
     </figure>
   );
 }

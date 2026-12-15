@@ -25,14 +25,9 @@ export default function Navbar() {
         <a href="#personalise">Customers</a>
         <a href="#resources">Resources</a>
       </nav>
-      <div className="nav-actions">
-        <Link className="account-link" to={signedIn ? "/dashboard" : "/login"}>
-          {signedIn ? "Dashboard" : "Log in"}
-        </Link>
-        <a onClick={() => setOpen(false)} className="paper-login" href="#how-it-works">
-          Try the demo
-        </a>
-      </div>
+      <Link className="account-link" to={signedIn ? "/dashboard" : "/login"}>
+        {signedIn ? "Dashboard" : "Log in"}
+      </Link>
       <button
         className="paper-menu"
         aria-expanded={open}
